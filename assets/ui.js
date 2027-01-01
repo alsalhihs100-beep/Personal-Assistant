@@ -59,6 +59,7 @@ function search(){
  }).join(''):`<p class="empty">${bills().length?'لا توجد نتائج':'ستظهر فواتيرك هنا بعد التصوير'}</p>`
 }
 function shift(n){offset=Math.max(0,offset+n);selected='';filter=0;agenda()}
+function isWatching(r){return r.minutes&&Phone.active(r.id)}
 function agenda(){
  const data=reminders(),next=upcoming()[0]
  $('#body').innerHTML=`<div id="permission"></div>${next?`<button class="total" onclick="detail(${next.id})">${pearl('bell')}<small>موعدك القادم · ${dateLabel(next.date)}</small><h1>${timeLabel(next.date)}</h1><strong>${escapeText(next.name)}</strong></button>`:''}
@@ -68,7 +69,7 @@ function agenda(){
  return `<button class="${selected==d?'on':d==day()?'today':''}" onclick="selected=selected=='${d}'?'':'${d}';filter=0;agenda()">${d==day()?'اليوم':dateLabel(d,{weekday:'short'}).replace(/^ال/,'')}<b>${+d.slice(-2)}</b><em>${data.some(r=>r.date.startsWith(d))?'•':''}</em></button>`
  }).join('')}</div>
  <div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${filter==i?'on':''}" onclick="filter=${i};selected='';agenda()">${s}</button>`).join('')}</div>
- ${list(data.filter(r=>selected?r.date.startsWith(selected):filter==2?r.date<local():filter==1?r.date>=local():r.date>=day()).sort((a,b)=>filter==2?b.date.localeCompare(a.date):0),'لا توجد تذكيرات هنا')}`
+ ${list(data.filter(r=>selected?r.date.startsWith(selected):filter==2?r.date<local():filter==1?r.date>=local()||isWatching(r):r.date>=day()||isWatching(r)).sort((a,b)=>filter==2?b.date.localeCompare(a.date):0),'لا توجد تذكيرات هنا')}`
  notifyState()
 }
 function notifyState(){
@@ -84,6 +85,7 @@ function detail(id){
   loadImage(item);return
  }
  screen('detail',bar('تفاصيل التذكير')+`<article>${pearl(a?'bell':'bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><h1>${a?timeLabel(item.date):item.price?money(item.price)+' ر.س':''}</h1>
+ ${item.minutes?'<p>'+(Phone.active(item.id)?'تنبيه القرب · 5 كم · '+item.minutes+' د':'اكتمل تنبيه القرب')+'</p>':''}
  ${item.point?'<button onclick="Phone.map(item.point.lat,item.point.lon)">فتح الموقع في الخرائط</button>':''}<div id="pic"></div></article>
  <button class="danger" onclick="ask()">حذف</button>`,`<footer><button class="primary" onclick="edit(${a},item)">${icon('edit')} تعديل</button></footer>`)
  loadImage(item)
@@ -98,6 +100,17 @@ function quick(min){
  $('#date').value=s.slice(0,10);$('#time').value=s.slice(11)
  document.querySelectorAll('.quick button').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.min)==min))
 }
+function duration(step){
+ const output=$('#minutes')
+ const n=Math.max(1,Math.min(10,Number(output.value)+step))
+ output.value=n
+ $('#unit').textContent=n===1?'دقيقة':n===2?'دقيقتين':'دقائق'
+ $('.counter button').disabled=n===1
+ $('.counter button:last-child').disabled=n===10
+}
+function toggleNear(){
+ if($('#near').checked&&!point)openMap()
+}
 function edit(a,r={}){
  item=r;photo='';source=null;point=r.point||null;gps=null
  screen(a?'alarm':'invoice',bar((a?'تذكير':'فاتورة')+(r.id?' · تعديل':a?' جديد':' جديدة'))+`
@@ -105,7 +118,9 @@ function edit(a,r={}){
  ${a?`<article class="note">${pearl('bell')}<label>محتوى التذكير<textarea required id="name" rows="3" placeholder="اكتب محتوى التذكير"></textarea></label></article>
  <article><div class="row"><label>التاريخ<input id="date" type="date" required min="${day()}"></label><label>الوقت<input id="time" type="time" required></label></div>
  <div class="row quick">${[5,30,60].map((m,i)=>`<button type="button" data-min="${m}" onclick="quick(${m})">${['5 دقايق','30 دقيقة','1 ساعة'][i]}</button>`).join('')}</div></article>
- <article><h3>الموقع <small>اختياري</small></h3><div id="place"></div></article><div id="permission"></div>`:
+ <article><h3>الموقع <small>اختياري</small></h3><div id="place"></div>
+ <div class="proximity"><input type="checkbox" id="near" aria-labelledby="nearText" onchange="toggleNear()"><div><label id="nearText" for="near" style="font-weight:inherit">ذكّرني عند اقترابي من الموقع بمسافة 5 كم أو أقل وبقائي داخل النطاق لمدة</label>
+ <span class="counter"><button type="button" aria-label="إنقاص" onclick="duration(-1)">−</button><output id="minutes"></output><button type="button" aria-label="زيادة" onclick="duration(1)">+</button></span><span id="unit"></span></div></div></article><div id="permission"></div>`:
  `<article class="paper">
  <div id="pic"></div><button type="button" class="camera" onclick="capture()"><span class="scan">${icon('bill')}<i>${icon('cam')}</i></span><span>تصوير الفاتورة</span></button>
  <div class="tear"></div>
@@ -116,6 +131,8 @@ function edit(a,r={}){
  </form>`,`<footer><button class="primary" form="entry">${icon('check')} حفظ ${a?'التذكير':'الفاتورة'}</button></footer>`)
  $('#name').value=r.name||''
  if(a){
+  $('#minutes').value=r.minutes||3;duration(0)
+  $('#near').checked=!!(r.minutes&&Phone.active(r.id))
   if(!r.date)quick(60)
   $('#entry').oninput=e=>{if(['date','time'].includes(e.target.id))$('.quick .chosen')?.classList.remove('chosen')}
   if(r.date)$('#time').value=r.date.slice(11)
@@ -172,8 +189,12 @@ async function save(remove=false){
   const alarm=page=='alarm',name=$('#name').value.trim(),date=$('#date').value+(alarm?'T'+$('#time').value:'')
   if(!name)return msg(alarm?'اكتب محتوى التذكير':'أدخل اسم المنتج')
   if(!alarm&&!photo){$('.camera').scrollIntoView({block:'center'});return msg('التقط صورة الفاتورة أولًا')}
-  if(alarm&&date<=local())return msg('اختر وقتًا قادمًا')
-  r={alarm,name,date,price:alarm?'':$('#price').value,point:alarm?point:null}
+  const minutes=alarm&&$('#near').checked?Number($('#minutes').value):0
+  if(minutes&&!point){openMap();return msg('حدّد الموقع واضغط تأكيد')}
+  if(minutes&&!Phone.enabled()){Phone.allow();return msg('فعّل الإشعارات ثم احفظ')}
+  if(minutes&&!Phone.canWatch())return msg('فعّل الموقع الدقيق ثم احفظ')
+  if(alarm&&!minutes&&date<=local())return msg('اختر وقتًا قادمًا')
+  r={alarm,name,date,minutes,price:alarm?'':$('#price').value,point:alarm?point:null}
   if(item.id)r.id=item.id
  }
  busy=true
@@ -182,6 +203,7 @@ async function save(remove=false){
   if(r.alarm){
    if(remove)Phone.cancel(id)
    else Phone.set(id,r.name,new Date(r.date).getTime())
+   Phone.watch(id,r.name,r.point?.lat||0,r.point?.lon||0,remove?0:r.minutes||0)
    offset=filter=0;selected=''
   }else month=''
   rows=await records.all();go(tab);msg(remove?'تم الحذف':'تم الحفظ')
