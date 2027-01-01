@@ -207,7 +207,16 @@ nav button{gap:2px;font-size:11px;color:#556886;min-height:50px}
 nav .active{background:#e6ecff;color:#364fa9;border-radius:24px}
 nav svg{width:21px;height:21px}
 nav{padding:6px;gap:2px;border-radius:34px}
-nav button:last-child{flex:none;width:49px;border-radius:50%;background:linear-gradient(145deg,#658bec,#745bc9);color:white}
+nav button{flex:1 1 0}
+main .today{padding:20px 0 52px;background:linear-gradient(140deg,#ffffffdb,#b4c8ff80);border-radius:32px;border:1px solid white;margin:8px 0 0;gap:12px}
+.stage{display:grid;place-items:center;height:104px;margin-top:-53px;position:relative;pointer-events:none}
+#create{pointer-events:auto;width:83px;height:83px;transform:rotate(45deg);border-radius:24px;background:linear-gradient(115deg,#fff,#c1b6ffbd);border:1.5px solid white;box-shadow:0 10px 24px #5769aa24,inset 0 1px 5px white;backdrop-filter:blur(12px)}
+#create span{display:grid;place-items:center;width:59px;height:59px;border-radius:18px;background:linear-gradient(140deg,#aa88ff,#6b42c9);box-shadow:inset 0 2px 4px #fff9,0 6px 16px #464eb43d;color:white}
+#create svg{width:29px;height:29px;stroke-width:2;transform:rotate(-45deg)}
+#create:active{transform:rotate(45deg) scale(.94)}
+#add .tools{display:flex;justify-content:space-around;gap:10px}
+#add .tools button{flex:1;background:#ffffff94;border:1px solid white;border-radius:20px;padding:15px 3px}
+#add .link{margin-top:12px}
 .wallet{position:relative;overflow:hidden;background:linear-gradient(125deg,#ffffffdf,#eff2ffb3);padding:17px;isolation:isolate}
 .wallet:before,.wallet:after{content:'';position:absolute;left:-92px;bottom:-92px;width:161px;height:161px;border-radius:50%;box-shadow:0 0 0 15px #fff6,0 0 0 30px #fff4,0 0 0 45px #fff3;background:#bcdbff60;z-index:-1}
 .wallet:after{left:auto;bottom:auto;right:-110px;top:-105px;background:#ecd5ff99}
@@ -374,12 +383,12 @@ function go(p,keep=false){
  if(!keep){weekOffset=0;chosen='';query='';filter='all'}
  const a=p=='rem'
  const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" aria-label="${name}" onclick="go('${k}')">${icon(ic)}${name}</button>`
- const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}<button aria-label="إضافة" onclick="addMenu()">${icon('plus')}</button></nav>`
+ const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}</nav>`
  const next=rows.filter(x=>x.alarm&&Date.parse(x.date)>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))[0]
  if(p=='home'){
  main.innerHTML=`<header><h1>مساعدي</h1><small id="now">${clock()}</small></header>
  <button class="today" aria-label="عرض مواعيد اليوم" onclick="go('rem');week(day())"><i class="gem"><strong>${new Date().getDate()}</strong></i><b>${short(day(),{weekday:'long',day:'numeric',month:'long'})} <small>${new Date().getFullYear()}</small></b></button>
- <div class="pair"><button onclick="edit(0,false)">${glass('capture')}فاتورة جديدة</button><button onclick="edit(0,true)">${glass('bell','rose')}تذكير جديد</button></div>
+ <div class="stage"><button id="create" aria-label="إضافة" aria-haspopup="dialog" aria-controls="add" onclick="addMenu()"><span>${icon('plus')}</span></button></div>
  <div class="line"><h2>موعدك القادم</h2><button class="link" onclick="go('rem')">عرض الكل</button></div>${next?entry(next):'<button class="timeline" onclick="edit(0,true)">'+glass('bell')+'لا توجد مواعيد قادمة</button>'}
  <div class="line"><h2>آخر فاتورة</h2><button class="link" onclick="go('bills')">عرض الكل</button></div>${invoices().slice(0,1).map(entry).join('')||'<button class="entry" onclick="edit(0,false)">'+glass('bill')+'أضف أول فاتورة</button>'}${nav}`
  return
