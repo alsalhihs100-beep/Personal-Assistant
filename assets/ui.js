@@ -43,14 +43,20 @@ popup.onclick=e=>{if(!e.target.closest('button,img'))popup.close()}
 function ledger(){
  const data=bills(),months=[...new Set(data.map(r=>r.date.slice(0,7)))]
  if(!months.includes(month))month=''
- $('#body').innerHTML=`<article class="total">${pearl('wallet')}<small>إجمالي الفواتير</small><h1 id="sum"></h1><select aria-label="الشهر" onchange="month=this.value;search()"><option value="">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${month==m?'selected':''}>${dateLabel(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></article>
+ $('#body').innerHTML=`<article class="balance"><div class="line"><span>إجمالي الفواتير</span><select aria-label="الشهر" onchange="month=this.value;search()"><option value="">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${month==m?'selected':''}>${dateLabel(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div><h1 id="sum"></h1><div class="stack">${icon('bill')}</div></article>
  <label class="query">${icon('search')}<input type="search" id="q" placeholder="ابحث باسم المنتج" oninput="search()"></label><div id="results"></div>`
  search()
 }
 function search(){
  const data=bills().filter(r=>r.date.startsWith(month)&&r.name.toLowerCase().includes($('#q').value.trim().toLowerCase()))
  $('#sum').textContent=sum(data)+' ر.س'
- $('#results').innerHTML=list(data)
+ let prev=''
+ $('#results').innerHTML=data.length?data.map(r=>{
+  const key=r.date.slice(0,7)
+  const title=key==prev?'':`<h3 class="month">${dateLabel(r.date,{month:'long',year:'numeric'})}</h3>`
+  prev=key
+  return title+`<button class="slip" onclick="detail(${r.id})"><time>${+r.date.slice(8)}<small>${dateLabel(r.date,{weekday:'short'})}</small></time><strong>${escapeText(r.name)}</strong><b>${r.price?money(r.price)+' ر.س':''}</b>${icon('left')}</button>`
+ }).join(''):`<p class="empty">${bills().length?'لا توجد نتائج':'ستظهر فواتيرك هنا بعد التصوير'}</p>`
 }
 function shift(n){offset=Math.max(0,offset+n);selected='';filter=0;agenda()}
 function agenda(){
@@ -73,7 +79,11 @@ function detail(id){
  source=null;photo=''
  item=rows.find(x=>x.id==id)
  const a=item.alarm
- screen('detail',bar(a?'تفاصيل التذكير':'تفاصيل الفاتورة')+`<article>${pearl(a?'bell':'bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><h1>${a?timeLabel(item.date):item.price?money(item.price)+' ر.س':''}</h1>
+ if(!a){
+  screen('detail',bar('تفاصيل الفاتورة')+`<article class="paper">${pearl('bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><div class="tear"></div><h1>${item.price?money(item.price)+' ر.س':''}</h1><div id="pic"></div></article><button class="danger" onclick="ask()">حذف الفاتورة</button>`,`<footer><button class="primary" onclick="edit(false,item)">${icon('edit')} تعديل الفاتورة</button></footer>`)
+  loadImage(item);return
+ }
+ screen('detail',bar('تفاصيل التذكير')+`<article>${pearl(a?'bell':'bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><h1>${a?timeLabel(item.date):item.price?money(item.price)+' ر.س':''}</h1>
  ${item.point?'<button onclick="Phone.map(item.point.lat,item.point.lon)">فتح الموقع في الخرائط</button>':''}<div id="pic"></div></article>
  <button class="danger" onclick="ask()">حذف</button>`,`<footer><button class="primary" onclick="edit(${a},item)">${icon('edit')} تعديل</button></footer>`)
  loadImage(item)
@@ -84,11 +94,9 @@ function ask(){
  popup.showModal()
 }
 function quick(min){
- const t=new Date()
- if(min)t.setMinutes(t.getMinutes()+min)
- else{t.setDate(t.getDate()+1);t.setHours(9,0)}
- const s=local(t)
+ const s=local(Date.now()+min*60000)
  $('#date').value=s.slice(0,10);$('#time').value=s.slice(11)
+ document.querySelectorAll('.quick button').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.min)==min))
 }
 function edit(a,r={}){
  item=r;photo='';source=null;point=r.point||null;gps=null
@@ -96,16 +104,20 @@ function edit(a,r={}){
  <form id="entry" onsubmit="event.preventDefault();save()">
  ${a?`<article class="note">${pearl('bell')}<label>محتوى التذكير<textarea required id="name" rows="3" placeholder="اكتب محتوى التذكير"></textarea></label></article>
  <article><div class="row"><label>التاريخ<input id="date" type="date" required min="${day()}"></label><label>الوقت<input id="time" type="time" required></label></div>
- <div class="row quick"><button type="button" onclick="quick(30)">بعد نصف ساعة</button><button type="button" onclick="quick(60)">بعد ساعة</button><button type="button" onclick="quick(0)">غدًا ٩ ص</button></div></article>
+ <div class="row quick">${[5,30,60].map((m,i)=>`<button type="button" data-min="${m}" onclick="quick(${m})">${['5 دقايق','30 دقيقة','1 ساعة'][i]}</button>`).join('')}</div></article>
  <article><h3>الموقع <small>اختياري</small></h3><div id="place"></div></article><div id="permission"></div>`:
- `<article class="receipt"><label>اسم المنتج<input required id="name" placeholder="مثال، سماعات"></label>
- <label>المبلغ بالريال <small>اختياري</small><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00"></label>
- <label>تاريخ الفاتورة<input id="date" type="date" required></label></article>
- <article><div id="pic"></div><button type="button" class="camera" onclick="capture()">${pearl('cam')} تصوير الفاتورة</button></article>`}
+ `<article class="paper">
+ <div id="pic"></div><button type="button" class="camera" onclick="capture()"><span class="scan">${icon('bill')}<i>${icon('cam')}</i></span><span>تصوير الفاتورة</span></button>
+ <div class="tear"></div>
+ <label class="field">${icon('bill')}<span>اسم المنتج<input required id="name" placeholder="أدخل اسم المنتج"></span></label>
+ <label class="field">${icon('calendar')}<span>تاريخ الفاتورة<input id="date" type="date" required></span></label>
+ <div class="tear"></div>
+ <label class="amount">المبلغ <small>اختياري</small><span><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00">ر.س</span></label></article>`}
  </form>`,`<footer><button class="primary" form="entry">${icon('check')} حفظ ${a?'التذكير':'الفاتورة'}</button></footer>`)
  $('#name').value=r.name||''
  if(a){
-  quick(60)
+  if(!r.date)quick(60)
+  $('#entry').oninput=e=>{if(['date','time'].includes(e.target.id))$('.quick .chosen')?.classList.remove('chosen')}
   if(r.date)$('#time').value=r.date.slice(11)
   if(!point)findPlace()
   locationUI();notifyState()
@@ -147,6 +159,7 @@ function renderPhoto(){
 function preview(){
  $('#pic').innerHTML=`<button type="button" onclick="zoom()"><img alt="صورة الفاتورة"></button>${source&&page=='invoice'?'<div class="row"><button type="button" onclick="angle++;renderPhoto()">تدوير</button><button type="button" onclick="enhance=!enhance;renderPhoto()">'+(enhance?'عرض الأصل':'تحسين النص')+'</button></div>':''}`
  $('#pic img').src=photo
+ if(page=='invoice')$('.camera span:last-child').textContent='إعادة التصوير'
 }
 function zoom(){
  popup.className='zoom';popup.innerHTML='<img onclick="this.classList.toggle(\'large\')"><button onclick="popup.close()">إغلاق</button>'
