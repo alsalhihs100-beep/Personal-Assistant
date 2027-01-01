@@ -4,46 +4,48 @@ let page='start',tab=0,rows=[],item,offset=0,filter=0,selected='',month='',photo
 const bills=()=>rows.filter(r=>!r.alarm).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)
 const reminders=()=>rows.filter(r=>r.alarm).sort((a,b)=>a.date.localeCompare(b.date))
 const upcoming=()=>reminders().filter(r=>r.date>=local())
-const pearl=k=>`<i class="gem ${k}">${icon(k)}</i>`
+const crystal=k=>`<i class="gem ${k}">${icon(k)}</i>`
 function screen(p,html,foot=''){
  releaseMaps();popup.close();page=p
  main.innerHTML='<section class="'+p+'">'+html+'</section>'+foot
 }
+const mark='<div class="mark">'+icon('check')+'</div>'
 function start(){
- screen('start',`<div class="orbit">${pearl('bell')}${pearl('doc')}${pearl('bill')}</div><h1>مساعدي</h1><p>فواتيرك وتذكيراتك في مكان واحد</p><button class="primary" onclick="go(0)">دخول ${icon('enter')}</button>`)
+ screen('start',`<div class="orbit">${mark}${['bill','bell','wallet','calendar'].map(crystal).join('')}</div><h1>مساعدي</h1><p>لإدارة فواتيرك وتذكيراتك بسهولة</p><button class="primary" onclick="go(0)">دخول ${icon('enter')}</button>`)
 }
 function go(n){
  tab=n
- const nav='<nav>'+tabs.map((t,i)=>`<button class="${n==i?'on':''}" onclick="go(${i})">${icon(['home','bill','bell'][i])}${t}</button>`).join('')+'</nav>'
- const top=`<header><h1>${n?tabs[n]:'مساعدي'}</h1>${n?`<button onclick="edit(${n==2})">${icon('plus')} ${n==1?'فاتورة جديدة':'تذكير جديد'}</button>`:'<span id="now">'+timeLabel(local())+'</span>'}</header>`
+ const nav='<nav>'+[['home','الرئيسية','go(0)'],['calendar','التقويم',"offset=filter=0;selected=day();go(2)"],['plus','إضافة','menu()'],['bill','فواتيري','go(1)'],['bell','تذكيراتي','go(2)']].map(([k,label,fn],i)=>`<button aria-label="${label}" onclick="${fn}" class="${i==[0,3,4][n]?'on':''}" ${i==2?'id="create"':''}>${icon(k)}<span>${label}</span></button>`).join('')+'</nav>'
+ const top=`<header>${n?crystal(n==1?'bill':'bell'):mark}<div><h1>${n?tabs[n]:'مساعدي'}</h1><small>${['مساعدك لتنظيم فواتيرك وتذكيراتك','أرشيف الفواتير','مواعيدك وتنبيهاتك'][n]}</small></div>${n?`<button onclick="edit(${n==2})">${icon('plus')} ${n==1?'فاتورة جديدة':'تذكير جديد'}</button>`:'<button aria-label="تذكيراتي" onclick="go(2)">'+icon('bell')+'</button>'}</header>`
  screen('list',top+'<div id="body"></div>',nav)
- if(n==0)home()
- if(n==1)ledger()
- if(n==2)agenda()
+ ;[home,ledger,agenda][n]()
 }
 function card(r){
- if(!r)return ''
- return `<button class="card" onclick="detail(${r.id})">${pearl(r.alarm?'bell':'bill')}<span><strong>${escapeText(r.name)}</strong><small>${dateLabel(r.date)} ${r.point?' · موقع محفوظ':''}</small></span><b>${r.alarm?timeLabel(r.date):r.price?money(r.price)+' ر.س':icon('left')}</b></button>`
+ const symbol=r.alarm?r.point?'pin':'bell':/كهرباء/.test(r.name)?'bolt':/قهوة/.test(r.name)?'coffee':'bill'
+ return `<button class="card" onclick="detail(${r.id})">${crystal(symbol)}<span><strong>${escapeText(r.name)}</strong><small>${dateLabel(r.date)} ${r.point?' · موقع محفوظ':''}</small></span><b>${r.alarm?timeLabel(r.date):r.price?money(r.price)+' ر.س':''}</b>${icon('left')}</button>`
 }
+paths.bolt='M14 2L4 14H11L10 22L20 10H13Z'
+paths.coffee='M3 9H17V15Q17 20 12 20H8Q3 20 3 15Z M17 10H19A3 3 0 0 1 19 16H17 M6 3V5M10 3V5M14 3V5'
 function list(data,empty='لا توجد نتائج'){
  return data.length?data.map(card).join(''):'<p class="empty">'+empty+'</p>'
 }
 function home(){
- $('#body').innerHTML=`<article class="hero"><div class="planet"><i class="gem">${Number(day().slice(-2))}</i></div>
- <h2>${dateLabel(day(),{weekday:'long'})}</h2>${dateLabel(day(),{month:'long',year:'numeric'})}
- <button aria-label="إضافة" id="create" onclick="menu()">${icon('plus')}</button></article>`+
- [upcoming(),bills()].map((a,i)=>`<div class="line"><h2>${i?'آخر فاتورة':'موعدك القادم'}</h2><button onclick="go(${2-i})">عرض الكل</button></div>${list(a.slice(0,1),i?'لا توجد فواتير بعد':'لا توجد مواعيد قادمة')}</div>`).join('')
+ const d=day(),summary=[upcoming()[0],bills()[0]]
+ $('#body').innerHTML=`<article class="hero"><div><b>${icon('calendar')} اليوم</b><h2>${dateLabel(d,{weekday:'long'})}</h2>${dateLabel(d)}</div><div class="leaf"><b>${+d.slice(-2)}</b>${dateLabel(d,{month:'long'})}</div></article>
+ <div class="pair">${summary.map((r,i)=>`<button onclick="${r?'detail('+r.id+')':'edit('+!i+')'}"><h3>${icon(i?'bill':'bell')}${i?'أحدث فاتورة':'التذكير القادم'}</h3>
+ <strong>${r?escapeText(r.name):i?'أضف فاتورة':'أضف تذكيرًا'}</strong><small>${!r?'＋':i?r.price?money(r.price)+' ر.س':dateLabel(r.date):dateLabel(r.date,{day:'numeric',month:'short'})+' · '+timeLabel(r.date)}</small></button>`).join('')}</div>
+ <div class="shortcuts">${['فواتيري','تذكيراتي','فاتورة جديدة','تذكير جديد'].map((t,i)=>`<button onclick="${['go(1)','go(2)','edit(false)','edit(true)'][i]}">${icon(['bill','bell','capture','clock'][i])}${t}</button>`).join('')}</div>`
 }
 function menu(){
  popup.className='menu'
- popup.innerHTML=[false,true].map(a=>`<button onclick="edit(${a})">${pearl(a?'bell':'cam')}${a?'تذكير جديد':'فاتورة جديدة'}</button>`).join('')
+ popup.innerHTML=[false,true].map(a=>`<button onclick="edit(${a})">${crystal(a?'bell':'cam')}${a?'تذكير جديد':'فاتورة جديدة'}</button>`).join('')
  popup.showModal()
 }
 popup.onclick=e=>{if(!e.target.closest('button,img'))popup.close()}
 function ledger(){
  const data=bills(),months=[...new Set(data.map(r=>r.date.slice(0,7)))]
  if(!months.includes(month))month=''
- $('#body').innerHTML=`<article class="balance"><div class="line"><span>إجمالي الفواتير</span><select aria-label="الشهر" onchange="month=this.value;search()"><option value="">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${month==m?'selected':''}>${dateLabel(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div><h1 id="sum"></h1><div class="stack">${icon('bill')}</div></article>
+ $('#body').innerHTML=`<article class="balance"><div class="line"><span>إجمالي الفواتير</span><select aria-label="الشهر" onchange="month=this.value;search()"><option value="">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${month==m?'selected':''}>${dateLabel(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div><h1 id="sum"></h1><div class="stack">${icon('wallet')}</div></article>
  <label class="query">${icon('search')}<input type="search" id="q" placeholder="ابحث باسم المنتج" oninput="search()"></label><div id="results"></div>`
  search()
 }
@@ -55,14 +57,14 @@ function search(){
   const key=r.date.slice(0,7)
   const title=key==prev?'':`<h3 class="month">${dateLabel(r.date,{month:'long',year:'numeric'})}</h3>`
   prev=key
-  return title+`<button class="slip" onclick="detail(${r.id})"><time>${+r.date.slice(8)}<small>${dateLabel(r.date,{weekday:'short'})}</small></time><strong>${escapeText(r.name)}</strong><b>${r.price?money(r.price)+' ر.س':''}</b>${icon('left')}</button>`
+  return title+card(r)
  }).join(''):`<p class="empty">${bills().length?'لا توجد نتائج':'ستظهر فواتيرك هنا بعد التصوير'}</p>`
 }
 function shift(n){offset=Math.max(0,offset+n);selected='';filter=0;agenda()}
 function isWatching(r){return r.minutes&&Phone.active(r.id)}
 function agenda(){
- const data=reminders(),next=upcoming()[0]
- $('#body').innerHTML=`<div id="permission"></div>${next?`<button class="total" onclick="detail(${next.id})">${pearl('bell')}<small>موعدك القادم · ${dateLabel(next.date)}</small><h1>${timeLabel(next.date)}</h1><strong>${escapeText(next.name)}</strong></button>`:''}
+ const data=reminders()
+ $('#body').innerHTML=`<div id="permission"></div>
  <div class="line"><button aria-label="السابق" ${offset?'':'disabled'} onclick="shift(-7)">${icon('back')}</button><button onclick="shift(-offset)">${offset?dateLabel(day(offset)):'الأيام السبعة القادمة'}</button><button aria-label="التالي" onclick="shift(7)">${icon('left')}</button></div>
  <div class="week">${Array.from({length:7},(_,i)=>{
  const d=day(offset+i)
@@ -81,10 +83,10 @@ function detail(id){
  item=rows.find(x=>x.id==id)
  const a=item.alarm
  if(!a){
-  screen('detail',bar('تفاصيل الفاتورة')+`<article class="paper">${pearl('bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><div class="tear"></div><h1>${item.price?money(item.price)+' ر.س':''}</h1><div id="pic"></div></article><button class="danger" onclick="ask()">حذف الفاتورة</button>`,`<footer><button class="primary" onclick="edit(false,item)">${icon('edit')} تعديل الفاتورة</button></footer>`)
+  screen('detail',bar('تفاصيل الفاتورة')+`<article class="paper">${crystal('bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><div class="tear"></div><h1>${item.price?money(item.price)+' ر.س':''}</h1><div id="pic"></div></article><button class="danger" onclick="ask()">حذف الفاتورة</button>`,`<footer><button class="primary" onclick="edit(false,item)">${icon('edit')} تعديل الفاتورة</button></footer>`)
   loadImage(item);return
  }
- screen('detail',bar('تفاصيل التذكير')+`<article>${pearl(a?'bell':'bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><h1>${a?timeLabel(item.date):item.price?money(item.price)+' ر.س':''}</h1>
+ screen('detail',bar('تفاصيل التذكير')+`<article>${crystal(a?'bell':'bill')}<h2>${escapeText(item.name)}</h2><p>${dateLabel(item.date)}</p><h1>${a?timeLabel(item.date):item.price?money(item.price)+' ر.س':''}</h1>
  ${item.minutes?'<p>'+(Phone.active(item.id)?'تنبيه القرب · 5 كم · '+item.minutes+' د':'اكتمل تنبيه القرب')+'</p>':''}
  ${item.point?'<button onclick="Phone.map(item.point.lat,item.point.lon)">فتح الموقع في الخرائط</button>':''}<div id="pic"></div></article>
  <button class="danger" onclick="ask()">حذف</button>`,`<footer><button class="primary" onclick="edit(${a},item)">${icon('edit')} تعديل</button></footer>`)
@@ -115,19 +117,19 @@ function edit(a,r={}){
  item=r;photo='';source=null;point=r.point||null;gps=null
  screen(a?'alarm':'invoice',bar((a?'تذكير':'فاتورة')+(r.id?' · تعديل':a?' جديد':' جديدة'))+`
  <form id="entry" onsubmit="event.preventDefault();save()">
- ${a?`<article class="note">${pearl('bell')}<label>محتوى التذكير<textarea required id="name" rows="3" placeholder="اكتب محتوى التذكير"></textarea></label></article>
+ ${a?`<article class="note">${icon('edit')}<label>محتوى التذكير<textarea required id="name" rows="3" placeholder="اكتب محتوى التذكير"></textarea></label></article>
  <article><div class="row"><label>التاريخ<input id="date" type="date" required min="${day()}"></label><label>الوقت<input id="time" type="time" required></label></div>
  <div class="row quick">${[5,30,60].map((m,i)=>`<button type="button" data-min="${m}" onclick="quick(${m})">${['5 دقايق','30 دقيقة','1 ساعة'][i]}</button>`).join('')}</div></article>
  <article><h3>الموقع <small>اختياري</small></h3><div id="place"></div>
- <div class="proximity"><input type="checkbox" id="near" aria-labelledby="nearText" onchange="toggleNear()"><div><label id="nearText" for="near" style="font-weight:inherit">ذكّرني عند اقترابي من الموقع بمسافة 5 كم أو أقل وبقائي داخل النطاق لمدة</label>
+ <div class="proximity"><input type="checkbox" id="near" aria-labelledby="nearText" onchange="toggleNear()"><div><label id="nearText" for="near" style="font-weight:inherit">ذكّرني عند البقاء ضمن 5 كم لمدة</label>
  <span class="counter"><button type="button" aria-label="إنقاص" onclick="duration(-1)">−</button><output id="minutes"></output><button type="button" aria-label="زيادة" onclick="duration(1)">+</button></span><span id="unit"></span></div></div></article><div id="permission"></div>`:
  `<article class="paper">
- <div id="pic"></div><button type="button" class="camera" onclick="capture()"><span class="scan">${icon('bill')}<i>${icon('cam')}</i></span><span>تصوير الفاتورة</span></button>
+ <div id="pic"></div><button type="button" class="camera" onclick="capture()"><span class="scan">${icon('capture')}</span><span>تصوير الفاتورة</span></button>
  <div class="tear"></div>
  <label class="field">${icon('bill')}<span>اسم المنتج<input required id="name" placeholder="أدخل اسم المنتج"></span></label>
  <label class="field">${icon('calendar')}<span>تاريخ الفاتورة<input id="date" type="date" required></span></label>
  <div class="tear"></div>
- <label class="amount">المبلغ <small>اختياري</small><span><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00">ر.س</span></label></article>`}
+ <label class="amount">${icon('wallet')} المبلغ <small>اختياري</small><span><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00">ر.س</span></label></article>`}
  </form>`,`<footer><button class="primary" form="entry">${icon('check')} حفظ ${a?'التذكير':'الفاتورة'}</button></footer>`)
  $('#name').value=r.name||''
  if(a){
@@ -224,7 +226,7 @@ setInterval(()=>{
  if(local()==minute)return
  if(!local().startsWith(minute.slice(0,10))){selected='';offset=0;if(page=='alarm')$('#date').min=day()}
  minute=local()
- if(page=='list'&&tab!=1&&!popup.open){if(tab)agenda();else{home();$('#now').textContent=timeLabel(minute)}}
+ if(page=='list'&&tab!=1&&!popup.open){if(tab)agenda();else home()}
 },5000)
 records.open().then(data=>{rows=data;start();Phone.loaded()}).catch(()=>msg('تعذّر فتح البيانات'))
 
