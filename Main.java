@@ -81,7 +81,80 @@ public class Main extends Activity {
   }
   if(!active)finishFix(3);else handler.postDelayed(timeout,18000);
  }
+ // Only an explicitly granted, temporary receipt file is accessible.
+ public static class PhotoProvider extends ContentProvider{
+  public boolean onCreate(){return true;}
+  public String getType(Uri u){return "image/jpeg";}
+  private File target(Uri u){
+   String name=u.getLastPathSegment();
+   if(name==null||!name.matches("receipt-[a-f0-9-]{36}[.]jpg"))throw new IllegalArgumentException();
+   return new File(getContext().getCacheDir(),name);
+  }
+  public ParcelFileDescriptor openFile(Uri u,String mode)throws FileNotFoundException{
+   File f=target(u);
+   if(!f.isFile())throw new FileNotFoundException();
+   return ParcelFileDescriptor.open(f,ParcelFileDescriptor.parseMode(mode));
+  }
+  public android.database.Cursor query(Uri u,String[] cols,String sel,String[] args,String order){
+   File f=target(u);
+   if(cols==null)cols=new String[]{"_display_name","_size"};
+   android.database.MatrixCursor c=new android.database.MatrixCursor(cols);
+   android.database.MatrixCursor.RowBuilder row=c.newRow();
+   for(String col:cols){
+    if("_size".equals(col))row.add(f.length());
+    else if("_display_name".equals(col))row.add(f.getName());
+    else row.add(null);
+   }
+   return c;
+  }
+  public int delete(Uri u,String s,String[] a){return 0;}
+  public int update(Uri u,ContentValues v,String s,String[] a){return 0;}
+  public Uri insert(Uri u,ContentValues v){return null;}
+ }
+ private Uri output;
+ private volatile File shot;
+ private void clearShot(){
+  if(output!=null)revokeUriPermission(output,3);
+  output=null;
+  File f=shot;shot=null;
+  if(f!=null)f.delete();
+ }
+ private void launchCamera(){
+  if(shot!=null)return;
+  if(!granted(android.Manifest.permission.CAMERA)){
+   requestPermissions(new String[]{android.Manifest.permission.CAMERA},8);return;
+  }
+  try{
+   File f=new File(getCacheDir(),"receipt-"+java.util.UUID.randomUUID()+".jpg");
+   if(!f.createNewFile())throw new IOException();
+   shot=f;
+   output=Uri.parse("content://"+getPackageName()+".photos/"+f.getName());
+   Intent i=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+   i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,output);
+   i.setClipData(ClipData.newRawUri("receipt",output));
+   i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+   startActivityForResult(i,55);
+  }catch(IOException|RuntimeException ex){
+   clearShot();web.evaluateJavascript("msg('تعذّر فتح كاميرا الجهاز')",null);
+  }
+ }
+ protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request!=55)return;
+  if(output!=null)revokeUriPermission(output,3);
+  output=null;
+  if(result==RESULT_OK&&shot!=null&&shot.length()>0){
+   web.evaluateJavascript("receivePhoto('"+shot.getName()+"')",null);
+  }else{
+   clearShot();
+   if(result==RESULT_OK)web.evaluateJavascript("msg('تعذّر قراءة الصورة، أعد التصوير')",null);
+  }
+ }
  public class Bridge{
+  @JavascriptInterface public void systemCamera(){runOnUiThread(()->launchCamera());}
+  @JavascriptInterface public void clearPhoto(){runOnUiThread(()->clearShot());}
+  @JavascriptInterface public void cameraSettings(){runOnUiThread(()->startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));}
+
   @JavascriptInterface public void fix(int id){runOnUiThread(()->{
    stopFix();token=id;
    if(granted(android.Manifest.permission.ACCESS_COARSE_LOCATION))locate();
@@ -134,7 +207,8 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xfff3f9ff);
   WebSettings w=web.getSettings();
-  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.1 (sa.alsalhi.mosaedi.personal)");
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.5 (sa.alsalhi.mosaedi.personal)");
+  w.setMediaPlaybackRequiresUserGesture(false);
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
   web.setWebViewClient(new WebViewClient(){
@@ -149,6 +223,12 @@ public class Main extends Activity {
     if("https".equals(uri.getScheme())&&"tile.openstreetmap.org".equals(uri.getAuthority())
        &&uri.getPath().matches("/[0-9]+/[0-9]+/[0-9]+[.]png")&&!r.isForMainFrame())return null;
     try{
+     File f=shot;
+     if(f!=null&&("https://appassets.androidplatform.net/"+f.getName()).equals(uri.toString())){
+      WebResourceResponse res=new WebResourceResponse("image/jpeg",null,new FileInputStream(f));
+      res.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));
+      return res;
+     }
      if("https://appassets.androidplatform.net/leaf.js".equals(uri.toString()))return new WebResourceResponse("application/javascript","UTF-8",getAssets().open("leaf.js"));
      if("https://appassets.androidplatform.net/leaf.css".equals(uri.toString()))return new WebResourceResponse("text/css","UTF-8",getAssets().open("leaf.css"));
      if(URL.equals(r.getUrl().toString()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){}
@@ -166,6 +246,10 @@ public class Main extends Activity {
   web.loadUrl(URL);
  }
  public void onRequestPermissionsResult(int n,String[] p,int[] result){
+  if(n==8){
+   if(granted(android.Manifest.permission.CAMERA))launchCamera();
+   else web.evaluateJavascript("msg('فعّل إذن الكاميرا من إعدادات التطبيق')",null);
+  }
   if(n==3)locate();
   if(n==1&&pending!=null){
    if(result.length>0&&result[0]==0)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else pending.deny();
@@ -174,5 +258,5 @@ public class Main extends Activity {
  }
  public void onBackPressed(){web.evaluateJavascript("back()",null);}
  protected void onStop(){if(listener!=null)finishFix(best==null?1:0);web.evaluateJavascript("stopCam()",null);super.onStop();}
- protected void onDestroy(){stopFix();web.destroy();super.onDestroy();}
+ protected void onDestroy(){clearShot();stopFix();web.destroy();super.onDestroy();}
 }
