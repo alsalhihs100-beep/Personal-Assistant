@@ -1,123 +1,141 @@
 <!doctype html><html lang="ar" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="leaf.css"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#191b39;--iris:#5041d8;--muted:#64667d;--line:#e6e6f0;--paper:#f7f7fb}
-html,body{margin:0;width:100%;background:var(--paper);color:var(--ink);font:16px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0c171d;--paper:#16262e;--edge:#283c45;--soft:#a0b6be;--mint:#8ff3d3;--gold:#ffc275}
+body{margin:0;background:var(--bg);color:#f4faf9;font:16px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
 main,aside,dialog,#msg{direction:rtl}
-main{max-width:560px;margin:auto;padding:18px 20px 32px;overflow-wrap:anywhere}
-button,input,textarea{font:inherit;color:inherit;border:0;min-width:0;background:none}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0;font-weight:700;min-height:44px;transition:transform .14s}
+main{max-width:560px;margin:auto;padding:19px 20px 110px;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit;min-width:0;border:none;padding:0;background:none}
+button{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;transition:transform .14s}
 button:active{transform:scale(.97)}
-button:disabled{opacity:.5}
-svg{display:block;width:23px;height:23px;flex:none}
-h1,h2,p{margin:0}
-h1{font-size:27px;line-height:1.48}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus,textarea:focus{outline:2px solid var(--mint)}
+svg{width:22px;height:22px;flex:none;display:block}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;line-height:1.55}
 h2{font-size:18px}
-small,.sub{font-size:13px;color:var(--muted);font-weight:400;display:block}
-.row,header,.between,nav,.brand{display:flex;align-items:center;gap:10px}
-header,.between,nav{justify-content:space-between}
-header{margin-bottom:21px}
-.brand{font-size:22px;font-weight:bold;gap:6px}
-.brand svg{width:40px;height:40px}
-.round,.row button{background:white;border:1px solid var(--line);border-radius:15px;min-width:44px;padding:0 12px;font-size:14px}
-.primary{background:var(--iris);color:white;border-radius:17px;min-height:54px;width:100%;box-shadow:0 7px 16px #473cc11c}
+small,.hint{color:var(--soft);font-size:13px;font-weight:400;display:block}
+.row,header,.line,.brand,.tools,nav,.bar{display:flex;align-items:center;gap:10px}
+header,.line,nav,.bar{justify-content:space-between}
+header{margin-bottom:23px}
+.brand{font-size:22px;font-weight:750}
+.brand svg{height:38px;width:38px}
+.square,.row button{background:var(--paper);border:1px solid var(--edge);border-radius:15px;min-width:44px;padding:0 10px}
+.primary{background:var(--mint);color:#102723;padding:0 18px;min-height:54px;border-radius:17px;width:100%}
 .primary svg{width:21px}
-.welcome{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
-.welcome .poster{position:relative;flex:1;min-height:270px;overflow:hidden;border-radius:36px;background:linear-gradient(#19194b,#5740c6 57%,#ffa079)}
-.poster .brand{position:absolute;top:24px;right:22px;color:white}
-.land{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
-.welcome h1{font-size:34px;letter-spacing:-.4px}
-.welcome p{margin:7px 0 25px;color:var(--muted)}
-.welcome button{justify-content:space-between;padding:0 23px}
-.tabbed{padding-bottom:110px}
-nav{position:fixed;z-index:4;bottom:0;right:0;left:0;max-width:560px;margin:auto;background:#fffffff5;border-top:1px solid var(--line);padding:9px 12px 12px;backdrop-filter:blur(15px)}
-nav button{flex:1;flex-direction:column;gap:1px;font-size:12px;color:var(--muted);min-height:54px}
-nav i{display:grid;place-items:center;width:54px;height:32px;border-radius:18px}
-nav .active{color:var(--iris)}
-.active i{background:#eae7ff}
-.dash{background:linear-gradient(140deg,#323069,#5b48c9);color:white;position:relative;isolation:isolate;overflow:hidden;width:100%;text-align:right;align-items:flex-start;flex-direction:column;gap:9px;border-radius:24px;padding:21px}
-.dash .land{z-index:-1;transform:scaleX(-1);opacity:.75}
-.dash:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#272553dd 85%);z-index:-1}
-.dash strong,.entry strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.dash strong{font-size:22px;max-width:83%}
-.dash .sub{color:#f0eeff}
-.dash .tag{font-size:12px;background:#ffffff21;padding:5px 11px;border-radius:30px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tiles button{flex-direction:column;align-items:flex-start;background:#e6e4ff;border-radius:22px;padding:16px;gap:1px;position:relative;font-size:18px}
-.tiles button+button{background:#ffe8d9}
-.tiles button>svg{position:absolute;left:12px;top:20px;width:17px}
-.tiles i,.glyph{display:grid;place-items:center;background:white;color:var(--iris);border-radius:15px;width:43px;height:43px;margin-bottom:10px;flex:none}
-.tiles button+button i,.orange{color:#bc4f22}
-.section{margin:23px 0 10px}
-.link{color:var(--iris);font-size:14px}
-.sheet{padding:0 15px;background:white;border:1px solid var(--line);border-radius:21px}
-.entry{padding:15px 0;width:100%;text-align:right;justify-content:flex-start;font-size:15px;gap:12px}
-.entry+.entry{border-top:1px solid var(--line)}
+.welcome{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:28px 26px;gap:22px}
+.art{position:relative;flex:1;display:grid;place-items:center;min-height:260px;background:radial-gradient(ellipse,#19545377,transparent 69%)}
+.art>svg{position:absolute;width:100%;height:100%}
+.welcome h1{font-size:clamp(32px,9vw,44px);line-height:1.39}
+em{font-style:normal;color:var(--mint)}
+.welcome .primary{margin-top:26px;justify-content:space-between}
+nav,.dock{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#101f26fa;border-top:1px solid var(--edge);padding:9px 18px 13px;max-width:560px;margin:auto}
+nav button{flex:1;color:var(--soft);gap:4px;flex-direction:column;font-size:12px;min-height:52px}
+nav .active{color:var(--mint)}
+nav .active svg{stroke-width:2.4}
+nav button.add{background:var(--mint);color:var(--bg);border-radius:19px;flex:none;width:51px;min-height:51px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:20px 0}
+.week button{position:relative;flex-direction:column;gap:4px;border-radius:18px;padding:10px 0 16px;font-size:17px}
+.week small{font-size:11px}
+.week .on,.filters .on{color:#102723;background:var(--mint)}
+.week .on small{color:inherit}
+.week i{position:absolute;width:5px;height:5px;border-radius:50%;background:currentColor;bottom:7px}
+.feature,.wallet,.event{background:#19343a;border-radius:26px;border:1px solid #29474d;position:relative;isolation:isolate;overflow:hidden;padding:22px;width:100%;text-align:right}
+.feature{flex-direction:column;align-items:flex-start;min-height:160px;gap:7px}
+.feature strong,.entry strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.feature strong{max-width:64%;font-size:20px}
+.feature small,.wallet small{color:#c3dadb}
+.clock{position:absolute;width:39%;height:auto;left:-3%;top:50%;transform:translateY(-50%);z-index:-1}
+.tag,.link{font-size:14px;color:var(--mint)}
+.tag{display:flex;align-items:center;gap:6px}
+.tag svg,.entry small svg{width:16px;height:16px}
+.line{margin:20px 0 8px}
+.tools{margin-top:14px}
+.tools button,.row button{flex:1;font-size:14px}
+.tools button{border-radius:16px;background:var(--paper);padding:14px 5px}
+.tools svg{color:var(--gold)}
+.tools button+button svg{color:var(--mint)}
+.entry{width:100%;text-align:right;justify-content:start;gap:12px;padding:16px 0;border-bottom:1px solid var(--edge)}
 .entry span{flex:1;min-width:0}
 .entry small{margin-top:3px}
-.entry>svg{width:16px;color:#8d8fa6}
-.glyph{background:#efeeff;margin:0}
-.glyph.orange{background:#fff0e6}
-.money{font-size:14px}
-.empty{text-align:center;color:var(--muted);padding:30px 6px}
-.empty svg{width:34px;height:34px;margin:0 auto 9px;color:#8782cb}
-.filters{display:flex;gap:4px;padding:4px;background:#ebebf4;border-radius:16px;margin:16px 0}
-.filters button{flex:1;font-size:14px;min-height:38px;border-radius:12px}
-.filters .on{background:white;color:var(--iris);box-shadow:0 2px 6px #21223b09}
-.search{display:flex;align-items:center;gap:7px;margin:16px 0;background:white;border-radius:16px;padding:0 14px;color:var(--muted);border:1px solid var(--line)}
-.search input{border:0;padding:11px 3px}
-label{display:block;font-weight:700;font-size:15px;margin:0 0 7px}
-input,textarea{display:block;background:white;color:var(--ink);border:1px solid #ddddec;border-radius:15px;width:100%;padding:13px}
-input:focus,textarea:focus,button:focus-visible{outline:2px solid #776ce6}
-textarea{resize:vertical;min-height:114px}
-.fields{display:flex;flex-wrap:wrap;gap:14px}
-.fields>div{flex:1 1 135px;min-width:0}
-.fields input{font-size:15px;padding:10px;height:52px}
-form{display:grid;gap:19px;grid-template-columns:minmax(0,1fr)}
-form small{display:inline}
-.scan{background:#eceaff;border:1.5px dashed #aaa3ec;min-height:176px;width:100%;flex-direction:column;border-radius:22px;color:#4134bd}
-.scan svg{width:46px;height:46px}
-#pic img{max-height:270px;width:100%;object-fit:contain;border-radius:18px;background:#eeedf5}
-.row button{flex:1}
-.danger{color:#b32444;width:100%;margin-top:13px}
-#permission{background:white;color:var(--iris);margin-top:15px}
-dialog{width:min(85%,350px);border:0;border-radius:25px;padding:22px;text-align:center;color:inherit}
-dialog::backdrop{background:#17163880}
+.entry>svg{width:16px;color:var(--soft)}
+.glyph{display:grid;place-items:center;width:44px;height:46px;flex:none;background:#2f3028;color:var(--gold);border-radius:14px}
+.money{font-size:15px;font-variant-numeric:tabular-nums}
+.empty{padding:34px 16px;text-align:center;color:var(--soft);font-size:15px}
+.empty svg{width:40px;height:40px;margin:0 auto 14px;color:var(--mint)}
+.wallet{background:#ffcf8c;color:#272319;border:0;min-height:156px}
+.wallet small{color:#624525}
+.wallet b{font:700 34px/1.7 system-ui}
+.wallet .receipt{position:absolute;width:40%;left:-5%;bottom:-12%;height:110%;transform:rotate(-17deg);z-index:-1}
+.wallet>div{max-width:69%;overflow-wrap:anywhere}
+.search{display:flex;align-items:center;gap:9px;border-radius:16px;background:var(--paper);padding:0 14px;color:var(--soft);margin:18px 0}
+.search input{padding:12px 0;background:none;outline:none;color:white;border:none}
+.filters{display:flex;gap:9px;margin-bottom:16px}
+.filters button{flex:1;border-radius:28px;font-size:14px;color:var(--soft);background:var(--paper)}
+.group{display:flex;align-items:center;gap:9px;margin:20px 0 10px;color:var(--soft);font-size:14px}
+.group:after{content:'';height:1px;background:var(--edge);flex:1}
+.timeline{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:14px;width:100%;text-align:right;margin-bottom:12px}
+.timeline time{font:600 16px system-ui;text-align:center}
+.timeline span{min-width:0;padding:16px;background:var(--paper);border-radius:17px;border-right:3px solid var(--mint)}
+.timeline.old span{border-color:#657c83}
+.timeline strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.timeline small{margin-top:5px}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+label{display:block;font-size:14px;font-weight:650;color:#d3e2e6;margin-bottom:8px}
+input,textarea{width:100%;display:block;border:1px solid var(--edge);background:var(--paper);border-radius:16px;padding:13px}
+textarea{resize:vertical;min-height:116px;font-size:18px}
+::placeholder{color:#93a9b0}
+.fields{display:flex;gap:11px;flex-wrap:wrap}
+.fields>div{flex:1 1 134px;min-width:0}
+.fields input{padding:11px 8px;height:52px;font-size:15px}
+.amount{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:18px;padding:8px 14px;color:var(--gold)}
+.amount b,.money{white-space:nowrap;flex:none}.amount input{padding:4px;font-size:28px;font-weight:bold;border:none;min-width:0}
+.scan{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:170px;border:1px dashed #c8a66d;background:#262a26;border-radius:24px;width:100%;color:#ffda9f}
+.scan svg{width:53px;height:53px}
+#pic img,.proof{width:100%;max-height:228px;object-fit:contain;border-radius:18px;display:block;background:#203037;margin-bottom:10px}
+.ticket{background:#fff7e9;color:#322a21;padding:22px;border-radius:21px;text-align:center;margin:15px 0 20px}
+.ticket h1{margin:10px 0;font-size:24px}
+.ticket small{color:#6c6257}
+.ticket .line{border-top:2px dashed #d4c6ad;padding-top:16px;margin-bottom:0}
+.ticket .line b{font-size:23px}
+.event h1{font-size:23px;white-space:pre-wrap;margin:15px 0}
+.event time{font-size:33px;color:var(--mint)}
+.event small{color:#d2e5ea}
+.danger{color:#ffa699;margin-top:15px;width:100%}
+dialog{background:var(--paper);color:white;padding:22px;border:1px solid var(--edge);border-radius:24px;width:min(90%,380px);text-align:center}
+dialog::backdrop{background:#020b10b8}
+dialog .row{margin-top:20px}
 dialog .danger{margin:0}
-#msg{position:fixed;z-index:9999;bottom:95px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--ink);color:white;border-radius:16px;padding:12px 20px;pointer-events:none}
-aside{position:fixed;inset:0;background:#121229;display:flex;flex-direction:column;justify-content:center;gap:15px;padding:16px;color:white;z-index:9;overflow:hidden}
-aside button{background:white;color:var(--ink);padding:10px;border-radius:16px}
-aside>*{position:relative}
-#viewer{overflow:auto;direction:ltr}
+#permission{background:none;color:var(--gold)}
+#msg{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);padding:12px 20px;z-index:9999;background:#e7fff8;color:#102723;border-radius:18px;pointer-events:none;width:max-content;max-width:94%}
+aside{position:fixed;inset:0;background:#040b0f;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;z-index:20;overflow:hidden}
+#viewer{overflow:auto;direction:ltr;margin:auto;width:100%}
 #viewer img{display:block;width:100%}
-video{width:100%;height:calc(100dvh - 185px);max-height:70vh;object-fit:contain}
-#frame{position:absolute;border:2px solid white;box-shadow:0 0 0 100vw #07071988;pointer-events:none}
-#snap{background:#bfb7ff}
-.surface{position:relative;overflow:hidden;border-radius:18px;background:#dce5f2;isolation:isolate;direction:ltr}
-#mini{height:172px;cursor:pointer}
-.surface img.leaflet-tile{border-radius:0;background:transparent;object-fit:fill}
+video{display:block;width:100%;height:calc(100vh - 200px);object-fit:contain}
+.lens{position:relative;overflow:hidden}
+#frame{position:absolute;box-shadow:0 0 0 100vw #0008;border:2px solid var(--mint);border-radius:9px;pointer-events:none}
+#snap{border-radius:50%;background:white;border:5px solid #12292c;outline:3px solid var(--mint);width:67px;height:67px;align-self:center;margin-bottom:10px}
+#snap:disabled{opacity:.4}
+.surface{position:relative;overflow:hidden;border-radius:20px;background:#20333b;direction:ltr;isolation:isolate}
+#mini{height:169px;cursor:pointer}
+.surface img.leaflet-tile{border-radius:0}
 .pin,.credit,.fail{position:absolute;z-index:1000}
-.pin{pointer-events:none;left:50%;top:50%;transform:translate(-50%,-94%);filter:drop-shadow(0 2px 3px #132f5888)}
-.pin svg{display:block;width:39px;height:39px;fill:#174e98;stroke:white;stroke-width:1.4}
-.credit{bottom:0;right:0;background:#ffffffe0;padding:1px 6px;color:#143652;font:12px/18px sans-serif}
-.fail{top:6px;left:50%;transform:translateX(-50%);font-size:12px;background:white;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
-.mapstatus{font-size:13px;text-align:center;margin:6px auto;color:#365473}
-
-#picker{background:var(--paper);color:var(--ink);gap:12px;padding:0}
-#picker .surface{flex:1;width:100%;border-radius:0;min-height:0}
+.pin{pointer-events:none;left:50%;top:50%;transform:translate(-50%,-94%);filter:drop-shadow(0 2px 4px #121c2180)}
+.pin svg{width:42px;height:42px;fill:#116658;stroke:white;stroke-width:1.4}
+.credit{bottom:0;right:0;background:#fffe;padding:2px 5px;color:#143652;font:12px/18px sans-serif}
+.fail{top:10px;left:50%;transform:translateX(-50%);font-size:12px;background:#10232d;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.mapstatus{font-size:13px;text-align:center;margin:8px auto;color:var(--soft)}
+#picker{padding:0;background:var(--bg);gap:0}
+#picker .surface{flex:1;min-height:0;border-radius:0}
 #bigmap{height:100%}
-#picker .row{justify-content:space-between;padding:0 14px}
-#picker .row:first-child{padding-top:12px}
-#picker .row:last-child{padding-bottom:14px}
-#picker button{flex:none;color:var(--iris);font-size:15px}
-#picker #confirm{font-size:22px;background:var(--iris);color:white;width:55px}
-#place .row button{padding:0 5px}
-#mini{height:154px}
-#place .pin svg,#picker .pin svg{fill:var(--iris)}
-@media(max-width:360px){main{padding:14px}.tiles button{padding:12px;font-size:16px}.fields{gap:10px}.fields input{padding:8px;font-size:14px}.sheet{padding:0 10px}h1{font-size:23px}}
-@media(orientation:landscape) and (min-width:580px){.welcome{flex-direction:row;align-items:center;max-width:860px}.poster{align-self:stretch}}
+#picker .bar{padding:12px 16px}
+#picker footer{padding:12px 18px 18px}
+#picker .line{margin:0 0 10px}
+#picker .leaflet-control-zoom a{color:#163652}
+@media(max-width:360px){main{padding:15px 13px 102px}.week small{font-size:10px}.feature,.wallet{padding:15px}.entry{gap:8px}.tools button{font-size:13px}.fields{gap:8px}h1{font-size:23px}.row button{padding:0 6px}}
+@media(orientation:landscape) and (min-width:570px){.welcome{display:grid;grid-template-columns:1fr 1fr;max-width:900px;align-items:center}.welcome .brand{grid-column:1/-1}.art{min-height:210px}#picker footer{display:flex;gap:14px;padding:5px 15px}#picker .primary{width:auto}#picker .line{flex:1;margin:0}}
 </style>
-<main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog>
+<main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add"></dialog>
 <script src="leaf.js"></script><script>
 const $=q=>document.querySelector(q),main=$('main')
 const paths={doc:'M5 3H15L20 8V21H5Z M14 3V9H20 M9 14L11 16L16 11',bill:'M5 21V3L8 5L12 3L16 5L19 3V21L16 19L12 21L8 19Z M9 10H15 M9 14H13',bell:'M3 17Q6 14 6 10A6 6 0 0 1 18 10Q18 14 21 17Z M10 20Q12 23 14 20 M12 2V4',plus:'M12 4V20M4 12H20',arrow:'M15 6L9 12L15 18',back:'M9 6L15 12L9 18',cam:'M3 9V4H8M16 4H21V9M3 15V20H8M16 20H21V15M5 12H19M9 8H15M9 16H15',enter:'M14 4H20V20H14M3 12H15M10 7L15 12L10 17'}
@@ -131,74 +149,121 @@ req.onsuccess=()=>{db=req.result;refresh('login')}
 function refresh(p){let r=db.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{rows=r.result;go(p)}}
 function local(t=Date.now()){let d=new Date(t);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function esc(s){let e=document.createElement('div');e.textContent=s;return e.innerHTML}
-const logo='<svg aria-hidden="true" viewBox="0 0 310 282"><defs><linearGradient id="l" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#6ecffb"/><stop offset=".8" stop-color="#6f73fe"/><stop offset="1" stop-color="#bb9afc"/></linearGradient></defs><circle cx="154" cy="143" r="118" fill="none" stroke="white"/><g stroke="url(#l)" fill="none" stroke-width="41"><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(-48 155 140)"/><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(48 155 140)" opacity=".83"/></g><circle cx="244" cy="61" r="17" fill="url(#l)"/></svg>'
 Object.assign(paths,{home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',left:'M21 12H3M10 5L3 12L10 19'})
-const brand='<div class="brand">'+logo+'مساعدي</div>'
-function sky(){
- return `<svg class="land" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff7cf"/><stop offset="1" stop-color="#ffa472"/></linearGradient></defs>
- <g fill="#fff8de"><path d="M77 82q1 12 10 13-9 1-10 13-1-12-10-13 9-1 10-13M268 118q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
- <circle cx="140" cy="63" r="2"/><circle cx="52" cy="172" r="2"/><circle cx="217" cy="98" r="1.7"/></g>
- <circle cx="207" cy="220" r="83" fill="url(#sun)"/>
- <g fill="none" stroke="#fff" opacity=".23"><circle cx="207" cy="220" r="98"/><circle cx="207" cy="220" r="113"/></g>
- <path fill="#b5a0ff" d="M0 182L58 217Q105 250 147 245T292 205L360 165V420H0Z"/>
- <path fill="#7863e1" d="M0 200Q85 206 176 260T360 222V420H0Z"/>
- <path fill="#4435aa" d="M0 293Q150 328 255 252Q306 218 360 217V420H0Z"/>
- <path fill="#242454" d="M0 238Q76 249 189 314T360 295V420H0Z"/>
- <path fill="#171739" d="M0 382Q75 316 190 337T360 274V420H0Z"/>
- <path fill="#ffbf91" d="M239 279Q158 313 225 324T164 420H79Q234 348 195 332T239 279"/>
- </svg>`
-}
 const dateText=s=>new Date(s.length==10?s+'T12:00':s).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})
 const when=x=>dateText(x.date)+(x.alarm?' · '+new Date(x.date).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}):'')
-const action=(txt,fn)=>`<button class="primary" onclick="${fn}">${icon('plus')}${txt}</button>`
+Object.assign(paths,{check:'M4 13L9 18L20 6',clock:'M12 7V12L16 14M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12',edit:'M4 16L16 4L20 8L8 20H4Z M14 6L18 10'})
+const brand='<div class="brand"><svg viewBox="0 0 100 100"><path fill="#8ff3d3" d="M10 46L38 74L88 24V44L38 94L10 66Z M10 16L38 44L57 25L67 35L38 64L10 36Z"/><path fill="#ffc275" d="M80 0L84 12L96 16L84 20L80 32L76 20L64 16L76 12Z"/></svg>مساعدي</div>'
+const clock=(date=new Date())=>`<svg class="clock" viewBox="0 0 240 240"><defs><radialGradient id="rim" cx=".26" cy=".15" r=".9"><stop stop-color="#6fa79e"/><stop offset=".6" stop-color="#23484e"/><stop offset="1" stop-color="#0a181e"/></radialGradient></defs><circle cx="120" cy="120" r="112" fill="url(#rim)" stroke="#7acfb477"/><circle cx="120" cy="120" r="98" fill="#10272d" stroke="#0a181e" stroke-width="5"/>${Array.from({length:60},(_,i)=>`<path d="M120 30v${i%5?4:11}" transform="rotate(${6*i} 120 120)" stroke="${i%5?'#548187':'#abffdf'}" stroke-width="${i%5?1:3}"/>`).join('')}<g stroke-linecap="round"><path d="M120 120V70" transform="rotate(${30*date.getHours()+date.getMinutes()/2} 120 120)" stroke="white" stroke-width="9"/><path d="M120 120V48" transform="rotate(${6*date.getMinutes()} 120 120)" stroke="#89f4d2" stroke-width="6"/><path d="M120 137V35" transform="rotate(${date.getSeconds()*6} 120 120)" stroke="#ffc275" stroke-width="2"/></g><circle cx="120" cy="120" r="6" fill="#ffc275"/></svg>`
+setInterval(()=>{
+ if(page!='login')return
+ const d=new Date(),hands=document.querySelectorAll('.art g path')
+ if(hands.length==3)[d.getHours()*30+d.getMinutes()/2,d.getMinutes()*6,d.getSeconds()*6].forEach((angle,i)=>hands[i].setAttribute('transform','rotate('+angle+' 120 120)'))
+},1000)
+const receipt=`<svg class="receipt" viewBox="0 0 120 150"><path fill="#e68f41" d="M9 24H100V150H9Z"/><path fill="#fff9ed" d="M19 10L28 16L37 10L46 16L55 10L64 16L73 10L82 16L91 10L100 16L109 10V150H19Z"/><path stroke="#d8ccbb" stroke-width="5" d="M31 35H96M31 48H78M31 61H96M31 74H60"/><circle cx="84" cy="102" r="22" fill="#103e39"/><path d="M73 102l8 8 14-17" stroke="#8ff3d3" fill="none" stroke-width="5"/></svg>`
+const day=()=>local().slice(0,10),dayOf=x=>x.date.slice(0,10)
+const timeText=s=>new Date(s).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})
+const short=(s,opts)=>new Date(s+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',opts)
+const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2})
 const empty=(k,t)=>`<div class="empty">${icon(k)}${t}</div>`
+const primary=(title,action,k='plus')=>`<button class="primary" onclick="${action}">${icon(k)}${title}</button>`
+const plus=a=>`<button class="square" aria-label="${a?'تذكير جديد':'فاتورة جديدة'}" onclick="edit(0,${a})">${icon('plus')}</button>`
+let filter='all',chosen='',origin='home',query='',currentId=0
 function entry(x){
- return `<button class="entry" onclick="edit(${x.id},${x.alarm})"><i class="glyph ${x.alarm?'orange':''}">${icon(x.alarm?'bell':'bill')}</i><span><strong>${esc(x.name)}</strong><small>${when(x)}${x.point?' · موقع محفوظ':''}</small></span>${x.price?'<b class="money">'+esc(x.price)+' ر.س</b>':icon('arrow')}</button>`
+ const open='detail('+x.id+')'
+ if(x.alarm)return `<button class="timeline ${Date.parse(x.date)<=Date.now()?'old':''}" onclick="${open}"><time>${timeText(x.date)}</time><span><strong>${esc(x.name)}</strong>${x.point?'<small>موقع محفوظ</small>':''}</span></button>`
+ return `<button class="entry" onclick="${open}"><i class="glyph">${icon('bill')}</i><span><strong>${esc(x.name)}</strong><small>${dateText(x.date)}</small></span>${x.price?'<b class="money">'+money(x.price)+' ر.س</b>':''}${icon('arrow')}</button>`
 }
-let filter='all'
-function go(p){
- releaseMaps();scrollTo(0,0);page=p=='list'?'bills':p;p=page
- const tab=['home','bills','rem'].includes(p)
- main.className=p=='login'?'welcome':tab?'tabbed':''
- if(p=='login'){
- main.innerHTML=`<div class="poster">${sky()}${brand}</div><div><h1>يومك بين يديك</h1><p>احتفظ بفواتيرك وتذكّر مواعيدك.</p><button class="primary" onclick="go('home')">دخول ${icon('left')}</button></div>`;return}
- const titles={home:'الرئيسية',bills:'فواتيري',rem:'تذكيراتي',bill:item?.id?'تفاصيل الفاتورة':'فاتورة جديدة',alarm:item?.id?'تعديل التذكير':'تذكير جديد'}
- const nav=tab?'<nav>'+['home','bills','rem'].map((k,i)=>`<button class="${p==k?'active':''}" onclick="go('${k}')"><i>${icon(['home','bill','bell'][i])}</i>${titles[k]}</button>`).join('')+'</nav>':''
- main.innerHTML=(p=='home'?`<header>${brand}<small>${dateText(local().slice(0,10))}</small></header>`:`<header><button class="round" aria-label="رجوع" onclick="back()">${icon('back')}</button><h1>${titles[p]}</h1><div style="width:48px"></div></header>`)+nav
- const bills=rows.filter(x=>!x.alarm).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)
- const next=rows.filter(x=>x.alarm&&Date.parse(x.date)>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))
+function start(p){
+ releaseMaps();page=p;main.className=p=='login'?'welcome':'';scrollTo(0,0)
+}
+function head(title,end=''){
+ return `<header><button class="square" aria-label="رجوع" onclick="back()">${icon('back')}</button><h2>${title}</h2>${end||'<span style="width:44px"></span>'}</header>`
+}
+function go(p,keep=false){
+ if(p=='list')p='bills'
+ start(p)
+ if(p=='login'){main.innerHTML=brand+`<div class="art">${clock()}</div><div><h1>مواعيدك وفواتيرك<br><em>في مكان واحد</em></h1><button class="primary" onclick="go('home')">دخول ${icon('left')}</button></div>`;return}
+ if(!keep){chosen='';query='';filter='all'}
+ const a=p=='rem'
+ const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" onclick="go('${k}')">${icon(ic)}${name}</button>`
+ const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}<button class="add" aria-label="إضافة" onclick="addMenu()">${icon('plus')}</button></nav>`
  if(p=='home'){
- const x=next[0]
- main.innerHTML+=`<button class="dash" onclick="edit(${x?.id||0},true)">${sky()}<span class="tag">التذكير القادم</span><strong>${x?esc(x.name):'لا مواعيد قادمة'}</strong><span class="sub">${x?when(x):'＋ إضافة تذكير'}</span></button>
- <div class="tiles"><button onclick="edit(0,false)"><i>${icon('cam')}</i>${icon('plus')}فاتورة جديدة<small>تصوير وحفظ</small></button><button onclick="edit(0,true)"><i>${icon('bell')}</i>${icon('plus')}تذكير جديد<small>تحديد موعد</small></button></div>
- <div class="between section"><h2>آخر الفواتير</h2><button class="link" onclick="go('bills')">عرض الكل</button></div>
- <div class="sheet">${bills.slice(0,3).map(entry).join('')||empty('bill','ستظهر فواتيرك هنا بعد حفظها')}</div>`
+ main.innerHTML=`<header>${brand}<small>${dateText(day())}</small></header><h1>جدول الأسبوع</h1><div class="week"></div><div id="focus"></div>
+ <div class="tools"><button onclick="edit(0,false)">${icon('cam')}فاتورة جديدة</button><button onclick="edit(0,true)">${icon('bell')}تذكير جديد</button></div>
+ <div class="line"><h2>أحدث الفواتير</h2><button class="link" onclick="go('bills')">عرض الكل ${icon('arrow')}</button></div>${invoices().slice(0,3).map(entry).join('')||empty('bill','لا توجد فواتير بعد')}${nav}`
+ week(chosen);return
  }
- if(p=='bills'||p=='rem'){
- const a=p=='rem';filter='all'
- main.innerHTML+=action(a?'تذكير جديد':'فاتورة جديدة','edit(0,'+a+')')+(a?
- '<div class="filters">'+['الكل','القادمة','السابقة'].map((n,i)=>`<button class="${i?'':'on'}" onclick="filter='${['all','future','past'][i]}';$('.on').className='';this.className='on';list()">${n}</button>`).join('')+'</div>':
- `<div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="window.list(this.value)"></div>`)+ '<section class="sheet"></section>'
+ main.innerHTML=`<header><h1>${a?'تذكيراتي':'فواتيري'}</h1>${plus(a)}</header>`+(a?
+ `<div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${['all','future','past'][i]==filter?'on':''}" onclick="filter='${['all','future','past'][i]}';$('.filters .on').className='';this.className='on';list()">${s}</button>`).join('')}</div>`:
+ `<div class="wallet">${receipt}<div><small>إجمالي الفواتير</small><b id="total"></b> ر.س<small id="count"></small></div></div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+nav
+ if(!a)$('.search input').value=query
  list()
- }
 }
-function list(q=''){
- const a=page=='rem',now=Date.now()
- const data=rows.filter(x=>x.alarm==a&&x.name.toLowerCase().includes(q.trim().toLowerCase())&&(!a||filter=='all'||(Date.parse(x.date)>now)==(filter=='future')))
- data.sort((x,y)=>{
- if(!a)return y.date.localeCompare(x.date)||y.id-x.id
- const tx=Date.parse(x.date),ty=Date.parse(y.date)
- return (tx>now)!=(ty>now)?(tx>now?-1:1):tx>now?tx-ty:ty-tx
- })
- $('section').innerHTML=data.map(entry).join('')||empty(a?'bell':'bill',q?'لا توجد نتائج':a?'لا توجد تذكيرات هنا':'لا توجد فواتير محفوظة')
+function addMenu(){
+ const d=$('#add')
+ d.innerHTML=`<h2>إضافة جديدة</h2><div class="tools"><button onclick="this.closest('dialog').close();edit(0,false)">${icon('cam')}فاتورة جديدة</button><button onclick="this.closest('dialog').close();edit(0,true)">${icon('bell')}تذكير جديد</button></div><button class="link" onclick="this.closest('dialog').close()">إلغاء</button>`
+ d.showModal()
+}
+function invoices(){return rows.filter(x=>!x.alarm).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)}
+function week(selected){
+ chosen=selected
+ const all=rows.filter(x=>x.alarm).sort((x,y)=>x.date.localeCompare(y.date))
+ $('.week').innerHTML=Array.from({length:7},(_,i)=>{
+ let d=new Date();d.setDate(d.getDate()-d.getDay()+i)
+ const s=local(+d).slice(0,10)
+ return `<button class="${s==(chosen||day())?'on':''}" onclick="week(chosen=='${s}'?'':'${s}')"><small>${['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][i]}</small>${d.getDate()}${all.some(x=>dayOf(x)==s)?'<i></i>':''}</button>`
+ }).join('')
+ const data=all.filter(x=>chosen?dayOf(x)==chosen:Date.parse(x.date)>Date.now()),x=data[0]
+ $('#focus').innerHTML=`<button class="feature" onclick="${x?'detail('+x.id+')':'edit(0,true)'}">${clock(x?new Date(x.date):new Date())}<span class="tag">${icon('clock')}${chosen?dateText(chosen):'التذكير القادم'}</span><strong>${x?esc(x.name):'لا توجد مواعيد'}</strong><small>${x?(chosen?timeText(x.date):when(x)):'＋ إضافة تذكير'}</small></button>`+(chosen?data.slice(1).map(entry).join(''):'')
+}
+function list(){
+ if(page=='bills'){
+ const data=invoices().filter(x=>x.name.toLowerCase().includes(query.trim().toLowerCase()))
+ $('#total').textContent=money(data.reduce((v,x)=>v+Number(x.price||0),0))
+ $('#count').textContent='عدد الفواتير  '+data.length
+ $('.wallet small').textContent=query?'إجمالي نتائج البحث':'إجمالي الفواتير'
+ $('section').innerHTML=data.map(entry).join('')||empty('bill',query?'لا توجد نتائج':'اضغط + لتصوير أول فاتورة')
+ return
+ }
+ const future=x=>Date.parse(x.date)>Date.now()
+ const data=rows.filter(x=>x.alarm&&(filter=='all'||future(x)==(filter=='future'))).sort((x,y)=>future(x)!=future(y)?(future(x)?-1:1):x.date.localeCompare(y.date)*(future(x)?1:-1))
+ let last=''
+ $('section').innerHTML=data.map(x=>{
+ const stamp=dayOf(x)+(future(x)?'+':'-'),title=last==stamp?'':`<div class="group">${dayOf(x)==day()?'اليوم':dateText(dayOf(x))}${future(x)?'':' · سابق'}</div>`
+ last=stamp;return title+entry(x)
+ }).join('')||empty('bell','لا توجد تذكيرات هنا')
 }
 function back(){
- if(picker){closeMap();return}
+ if(picker)return closeMap()
  if($('aside')){stopCam();$('aside')?.remove();return}
- if($('dialog').open){$('dialog').close();return}
- if(page=='login'){Phone.close();return}
- go(({home:'login',list:'bills',bill:origin||'bills',alarm:origin||'rem'})[page]||'home')
+ if($('dialog[open]'))return $('dialog[open]').close()
+ if(page=='login')return Phone.close()
+ if(page=='bill'||page=='alarm')return item.id?detail(item.id):go(origin,true)
+ if(page=='detail')return go(origin,true)
+ go(page=='home'?'login':'home')
+}
+function loadImage(id,cb){
+ const target=$('#pic'),r=db.transaction('images').objectStore('images').get(id)
+ r.onsuccess=()=>{if(item?.id==id&&target==$('#pic')){photo=r.result||'';cb()}}
+}
+function detail(id){
+ if(['home','rem','bills'].includes(page))origin=page
+ item=rows.find(x=>x.id==id)
+ if(!item)return go(origin)
+ start('detail')
+ const a=item.alarm
+ photo=''
+ main.innerHTML=head(a?'تفاصيل التذكير':'تفاصيل الفاتورة')+(a?
+ `<div class="event"><time>${timeText(item.date)}</time><small>${dateText(dayOf(item))}</small><h1>${esc(item.name)}</h1><span class="tag">${icon('clock')}${Date.parse(item.date)>Date.now()?'موعد قادم':'مضى الموعد'}</span></div><div id="savedmap"></div>`:
+ `<div class="ticket"><small>${dateText(item.date)}</small><h1>${esc(item.name)}</h1><div class="line">المبلغ<b>${item.price?money(item.price)+' ر.س':'غير مسجّل'}</b></div></div><div id="pic"></div>`)+
+ `<button class="danger" onclick="$('dialog').showModal()">حذف</button><div class="dock">${primary(a?'تعديل التذكير':'تعديل الفاتورة','edit('+id+','+a+')','edit')}</div>`
+ if(!a)loadImage(id,()=>{if(photo){$('#pic').innerHTML='<img onclick="zoom()" alt="صورة الفاتورة"><small>اضغط على الصورة لتكبيرها</small>';$('#pic img').src=photo}})
+ else if(item.point){
+ point=item.point
+ $('#savedmap').innerHTML='<div class="line"><h2>الموقع</h2><button class="link" onclick="Phone.map(point.lat,point.lon)">فتح في الخرائط</button></div>'+surface('mini')
+ previewMap=makeMap($('#mini'),[point.lat,point.lon],16,false);$('#mini').onclick=()=>Phone.map(point.lat,point.lon)
+ }
 }
 let point=null, serial=0, waiting=false, previewMap, picker, gps, touched=false
 function abortFix(){if(waiting){waiting=false;serial++;Phone.cancelFix()}}
@@ -262,10 +327,11 @@ function openMap(){
  if(picker)return
  document.activeElement?.blur()
  touched=false
+
  document.body.insertAdjacentHTML('beforeend',`<aside id="picker" role="dialog" aria-label="اختيار الموقع">
- <div class="row"><button onclick="closeMap()">إلغاء</button><strong>اختيار الموقع</strong><button id="confirm" aria-label="تأكيد الموقع" onclick="acceptMap()">✓</button></div>
- ${surface('bigmap')}
- <div class="row"><small id="hint">حرّك الخريطة أو اضغط على المكان</small><button onclick="findPlace()">موقعي</button></div></aside>`)
+ <div class="bar"><h2>تحديد الموقع</h2><button class="link" onclick="closeMap()">إلغاء</button></div>
+ ${surface('bigmap')}<footer><div class="line"><small id="hint">حرّك الخريطة إلى المكان المطلوب</small><button class="link" onclick="findPlace()">${icon('pin')} موقعي</button></div>
+ <button class="primary" id="confirm" onclick="acceptMap()">${icon('check')} تأكيد الموقع</button></footer></aside>`)
  picker=makeMap($('#bigmap'),previewMap.getCenter(),previewMap.getZoom(),true)
  picker.on('dragstart zoomstart',()=>{touched=true})
  picker.on('click',e=>{touched=true;picker.panTo(e.latlng,{animate:false})})
@@ -284,73 +350,68 @@ function acceptMap(){
  closeMap();locationUI()
 }
 paths.pin='M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
-function reminderForm(){
- point=item.point||null;gps=null
-
- main.innerHTML+=`<form>
- <div><label for="name">محتوى التذكير</label><textarea id="name" required maxlength="2000" rows="3" placeholder="اكتب محتوى التذكير"></textarea></div>
- <div class="fields"><div><label for="date">التاريخ</label><input type="date" id="date" required></div>
- <div><label for="time">الوقت</label><input type="time" id="time" required></div></div>
- <div><label>الموقع <small>اختياري</small></label><div id="place" aria-live="polite"></div></div>
- <button class="primary" id="save">حفظ التذكير</button>
- </form>`
- if(item.id)main.insertAdjacentHTML('beforeend',`<button class="danger" onclick="$('dialog').showModal()">حذف</button>`)
- $('#name').value=item.name
- $('#date').value=item.date.slice(0,10)
- $('#time').value=item.date.slice(11,16)
- $('form').onsubmit=e=>{e.preventDefault();save()}
- if(!point)findPlace()
- locationUI()
- permissionUI()
-}
 function permissionUI(){
  if(page!='alarm')return
  $('#permission')?.remove()
  if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button id="permission" class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>')
 }
 window.addEventListener('focus',permissionUI)
-let origin
 function edit(id,a){
- origin=page
- item=rows.find(x=>x.id==id)||{alarm:a,name:'',date:a?local(Date.now()+3600000):local().slice(0,10)}
+ if(['home','rem','bills'].includes(page))origin=page
+ let d=local(Date.now()+3600000)
+ if(a&&origin=='home'&&chosen&&chosen>day())d=chosen+d.slice(10)
+ item=rows.find(x=>x.id==id)||{alarm:a,name:'',date:a?d:day()}
  photo=original=enhanced=''
- go(a?'alarm':'bill')
- if(a)return reminderForm()
-
- main.innerHTML+=`<form><div id="pic"></div>
- <div><label for="name">اسم المنتج</label><input id="name" required maxlength="100" placeholder="مثال، غسالة"></div>
- <div class="fields"><div><label for="date">تاريخ الفاتورة</label><input required id="date" type="date"></div>
- <div><label for="price">المبلغ <small>ر.س · اختياري</small></label><input id="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div></div>
- <button class="primary" id="save">حفظ الفاتورة</button></form>`
- if(item.id)main.insertAdjacentHTML('beforeend',`<button class="danger" onclick="$('dialog').showModal()">حذف</button>`)
- $('#name').value=item.name;$('#date').value=item.date;$('form').onsubmit=e=>{e.preventDefault();save()}
+ start(a?'alarm':'bill')
+ const title=a?(id?'تعديل التذكير':'تذكير جديد'):(id?'تعديل الفاتورة':'فاتورة جديدة')
+ const date=`<div><label for="date">${a?'التاريخ':'تاريخ الفاتورة'}</label><input type="date" required id="date"></div>`
+ main.innerHTML=head(title)+`<form>`+(a?
+ `<div><label for="name">محتوى التذكير</label><textarea id="name" rows="3" maxlength="2000" required placeholder="اكتب محتوى التذكير"></textarea></div>
+ <div class="fields">${date}<div><label for="time">الوقت</label><input type="time" id="time" required></div></div>
+ <div><div class="line" style="margin-top:0"><h2>الموقع</h2><small>اختياري</small></div><div id="place"></div></div>`:
+ `<div id="pic"></div><div><label for="name">اسم المنتج</label><input required maxlength="100" id="name" placeholder="مثال، سماعات"></div>
+ <div><label for="price">المبلغ · اختياري</label><div class="amount"><input type="number" id="price" inputmode="decimal" placeholder="0.00" step="0.01" min="0"><b>ر.س</b></div></div>${date}`)+
+ `<div class="dock"><button id="save" class="primary">${icon('check')}${id?'حفظ التعديلات':a?'حفظ التذكير':'حفظ الفاتورة'}</button></div></form>`
+ $('#name').value=item.name;$('#date').value=item.date.slice(0,10)
+ $('form').onsubmit=e=>{e.preventDefault();save()}
+ if(a){
+ $('#time').value=item.date.slice(11,16);point=item.point||null;gps=null
+ if(!point)findPlace()
+ locationUI();permissionUI()
+ }else{
  $('#price').value=item.price||''
- if(id){$('#save').disabled=true;let f=db.transaction('images').objectStore('images').get(id);f.onsuccess=()=>{if(page=='bill'&&item.id==id){photo=f.result||'';preview();$('#save').disabled=false}}}else preview()
+ if(id){$('#save').disabled=true;loadImage(id,()=>{preview();$('#save').disabled=false})}else preview()
+ }
 }
 function preview(){
- $('#pic').innerHTML=photo?'<img onclick="zoom()" alt="تكبير الفاتورة"><div class="row"><button type="button" onclick="camera()">إعادة التصوير</button>'+(original?'<button type="button" onclick="photo=photo==original?enhanced:original;preview()">'+(photo==original?'تحسين النص':'الأصلية')+'</button>':'')+'</div>':'<button type="button" class="scan" onclick="camera()">'+icon('cam')+'تصوير مستند</button>'
+ $('#pic').innerHTML=photo?`<img onclick="zoom()" alt="تكبير الفاتورة"><div class="row"><button type="button" onclick="camera()">${icon('cam')} إعادة التصوير</button>${original?`<button type="button" onclick="photo=photo==original?enhanced:original;preview()">${photo==original?'تحسين النص':'الأصلية'}</button>`:''}</div>`:
+ `<button type="button" class="scan" onclick="camera()">${icon('cam')}تصوير الفاتورة<small>ضع المستند داخل الإطار</small></button>`
  if(photo)$('#pic img').src=photo
 }
-function zoom(){document.body.insertAdjacentHTML('beforeend','<aside><div id="viewer"><img onclick="this.style.width=this.style.width?\'\':\'220%\'"></div><button onclick="back()">إغلاق</button></aside>');$('#viewer img').src=photo}
+function zoom(){
+ document.body.insertAdjacentHTML('beforeend',`<aside><div class="bar"><h2>صورة الفاتورة</h2><button class="link" onclick="back()">إغلاق</button></div><div id="viewer"><img alt="الفاتورة" onclick="this.style.width=this.style.width?'':'220%'"></div><center><small>اضغط للتكبير أو التصغير</small></center></aside>`)
+ $('#viewer img').src=photo
+}
 function removeItem(){if(waiting)abortFix();$('dialog').close();save(true)}
 function save(del=false){
- let a=item.alarm,name=$('#name').value.trim(),date=$('#date').value+(a?'T'+$('#time').value:''),t=Date.parse(date)
+ let a=item.alarm,name=del?item.name:$('#name').value.trim(),date=del?item.date:$('#date').value+(a?'T'+$('#time').value:''),t=Date.parse(date)
  if(!del){
  if(!name)return msg(a?'اكتب محتوى التذكير':'أدخل الاسم')
  if(!a&&!photo)return msg('التقط صورة الفاتورة أولًا')
  if(a&&!(t>Date.now()))return msg('اختر وقتًا قادمًا')
  if(a&&!Phone.enabled()){msg('فعّل الإشعارات لحفظ التذكير');Phone.allow();return}}
- $('#save').disabled=true
+ const submit=del?$('.danger'):$('#save');submit.disabled=true
  let tx=db.transaction(['items','images'],'readwrite'),s=tx.objectStore('items'),im=tx.objectStore('images'),id=item.id
  if(del){s.delete(id);im.delete(id)}else{
  let r=s.put({...item,...(a?{point}:{}),name,date,price:a?'':$('#price').value})
  r.onsuccess=()=>{id=r.result;if(!a)im.put(photo,id)}}
- tx.onabort=()=>{$('#save').disabled=false;msg('تعذّر الحفظ، تحقق من مساحة الجهاز')}
- tx.oncomplete=()=>{if(a){if(del)Phone.cancel(id);else Phone.set(id,name,t)}refresh(a?'rem':'list');msg(del?'تم الحذف':'تم الحفظ')}
+ tx.onabort=()=>{submit.disabled=false;msg('تعذّر الحفظ، تحقق من مساحة الجهاز')}
+ tx.oncomplete=()=>{if(a){if(del)Phone.cancel(id);else Phone.set(id,name,t)}refresh(a?'rem':'bills');msg(del?'تم الحذف':'تم الحفظ')}
 }
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('#camera')?.remove()}
 async function camera(){
- document.body.insertAdjacentHTML('beforeend','<aside id="camera"><center>تصوير الفاتورة<br><span style="font-size:14px">ضع المستند داخل الإطار</span></center><div><video playsinline muted autoplay></video><div id="frame"></div></div><div class="row"><button onclick="stopCam()">إلغاء</button><button id="snap" disabled  onclick="capture()">التقاط</button></div></aside>')
+
+ document.body.insertAdjacentHTML('beforeend',`<aside id="camera"><div class="bar"><h2>مسح الفاتورة</h2><button class="link" onclick="stopCam()">إلغاء</button></div><div class="lens"><video playsinline muted autoplay></video><div id="frame"></div></div><center>ضع الفاتورة داخل الإطار</center><button id="snap" aria-label="التقاط" disabled onclick="capture()"></button></aside>`)
  let v=$('video')
  try{
  let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}})
