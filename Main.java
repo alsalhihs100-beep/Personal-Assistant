@@ -39,6 +39,85 @@ public class Main extends Activity {
    p.edit().remove("t"+id).remove("n"+id).apply();
   }
  }
+ static class Dwell {
+  long start=-1,last=-1;
+  boolean sample(long ms,float distance,int minutes){
+   if(ms<=last)return false;
+   if(ms-last>45000)start=-1;
+   last=ms;
+   if(distance>5000){start=-1;return false;}
+   if(start<0)start=ms;
+   return ms-start>=minutes*60000L;
+  }
+ }
+ static boolean pending(Context c){
+  for(String key:prefs(c).getAll().keySet())if(key.startsWith("g"))return true;
+  return false;
+ }
+ static boolean syncNearby(Context c){
+  Intent i=new Intent(c,Nearby.class);
+  if(!pending(c)){c.stopService(i);return true;}
+  try{c.startForegroundService(i);return true;}catch(RuntimeException e){return false;}
+ }
+ protected void onResume(){
+  super.onResume();
+  if(pending(this)&&granted(android.Manifest.permission.ACCESS_FINE_LOCATION))syncNearby(this);
+ }
+ public static class Nearby extends Service implements LocationListener{
+  final java.util.Map<String,Dwell> timers=new java.util.HashMap<>();
+  static Nearby current;
+  boolean listening;
+  public IBinder onBind(Intent i){return null;}
+  public int onStartCommand(Intent in,int flags,int startId){
+   NotificationManager nm=getSystemService(NotificationManager.class);
+   nm.createNotificationChannel(new NotificationChannel("watch","مراقبة القرب",2));
+   PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE);
+   try{
+    startForeground(2147483647,new Notification.Builder(this,"watch").setSmallIcon(android.R.drawable.ic_popup_reminder)
+     .setContentTitle("مساعدي · تنبيهات القرب").setContentText("متابعة موقعك للتذكير عند الاقتراب").setContentIntent(open).setOngoing(true).build());
+   }catch(RuntimeException ex){stopSelf();return START_NOT_STICKY;}
+   if(!pending(this)){stopSelf();return START_NOT_STICKY;}
+   current=this;
+   timers.keySet().retainAll(prefs(this).getAll().keySet());
+   if(!listening){
+    LocationManager lm=getSystemService(LocationManager.class);
+    for(String provider:new String[]{"gps","network","fused"}){
+     try{lm.requestLocationUpdates(provider,5000,0,this);listening=true;}
+     catch(IllegalArgumentException|SecurityException ignored){}
+    }
+   }
+   if(!listening){stopSelf();return START_NOT_STICKY;}
+   return START_STICKY;
+  }
+  public void onLocationChanged(Location l){
+   long ms=l.getElapsedRealtimeNanos()/1000000;
+   if(SystemClock.elapsedRealtime()-ms>15000||!l.hasAccuracy()||l.getAccuracy()>200)return;
+   SharedPreferences p=prefs(this);
+   NotificationManager nm=getSystemService(NotificationManager.class);
+   for(String key:p.getAll().keySet()){
+    if(!key.startsWith("g"))continue;
+    String[] a=p.getString(key,"").split(":",5);
+    if(a.length!=5||l.getTime()<Long.parseLong(a[3]))continue;
+    float[] dist=new float[1];
+    Location.distanceBetween(l.getLatitude(),l.getLongitude(),Double.parseDouble(a[0]),Double.parseDouble(a[1]),dist);
+    Dwell d=timers.get(key);
+    if(d==null){d=new Dwell();timers.put(key,d);}
+    if(!d.sample(ms,dist[0],Integer.parseInt(a[2]))||!nm.areNotificationsEnabled())continue;
+    nm.createNotificationChannel(new NotificationChannel("rem","تذكيراتي",4));
+    if(nm.getNotificationChannel("rem").getImportance()==0)continue;
+    int id=Integer.parseInt(key.substring(1));
+    nm.notify("near",id,new Notification.Builder(this,"rem").setSmallIcon(android.R.drawable.ic_popup_reminder)
+     .setContentTitle("مساعدي · تذكير بالقرب منك").setContentText(a[4]).setStyle(new Notification.BigTextStyle().bigText(a[4]))
+     .setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build());
+    p.edit().remove(key).apply();timers.remove(key);
+   }
+   if(!pending(this))stopSelf();
+  }
+  public void onProviderDisabled(String s){timers.clear();}
+  public void onProviderEnabled(String s){}
+  public void onStatusChanged(String s,int i,Bundle b){}
+  public void onDestroy(){current=null;getSystemService(LocationManager.class).removeUpdates(this);super.onDestroy();}
+ }
  private int token;
  private LocationListener listener;
  private Location best;
@@ -191,9 +270,32 @@ public class Main extends Activity {
     requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},2);
    }else startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE",getPackageName()));
   });}
+  @JavascriptInterface public boolean active(int id){return prefs(Main.this).contains("g"+id);}
+  @JavascriptInterface public boolean canWatch(){
+   LocationManager lm=getSystemService(LocationManager.class);
+   if(granted(android.Manifest.permission.ACCESS_FINE_LOCATION)&&lm.isProviderEnabled("gps"))return true;
+   runOnUiThread(()->{
+    if(!granted(android.Manifest.permission.ACCESS_FINE_LOCATION))
+     startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",Uri.parse("package:"+getPackageName())));
+    else startActivity(new Intent("android.settings.LOCATION_SOURCE_SETTINGS"));
+   });
+   return false;
+  }
+  @JavascriptInterface public void watch(int id,String name,double lat,double lon,int minutes){
+   runOnUiThread(()->{
+    SharedPreferences p=prefs(Main.this);
+    String k="g"+id;
+    if(Nearby.current!=null)Nearby.current.timers.remove(k);
+    if(minutes>0&&minutes<=10&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
+     p.edit().putString(k,lat+":"+lon+":"+minutes+":"+System.currentTimeMillis()+":"+name).apply();
+    }else p.edit().remove(k).apply();
+    getSystemService(NotificationManager.class).cancel("near",id);
+    if(!syncNearby(Main.this))web.evaluateJavascript("msg('تعذّر بدء مراقبة الموقع، أعد فتح التطبيق')",null);
+   });
+  }
   @JavascriptInterface public void set(int id,String name,long time){
    prefs(Main.this).edit().putString("n"+id,name).putLong("t"+id,time).commit();
-   schedule(Main.this,id,time);
+   if(time>System.currentTimeMillis())schedule(Main.this,id,time);else cancel(id);
   }
   @JavascriptInterface public void cancel(int id){
    prefs(Main.this).edit().remove("n"+id).remove("t"+id).commit();
@@ -225,7 +327,7 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xfff3f9ff);
   WebSettings w=web.getSettings();
-  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/6.1 (sa.alsalhi.mosaedi.personal)");
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/6.2 (sa.alsalhi.mosaedi.personal)");
 
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
