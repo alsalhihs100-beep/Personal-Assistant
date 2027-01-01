@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
+<link rel="stylesheet" href="leaf.css"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;overflow-x:hidden;direction:ltr}
 body{color:#153456;background:#d9efff;font:16px/1.65 "Noto Sans Arabic",system-ui,sans-serif}
@@ -73,9 +73,25 @@ textarea::placeholder{color:#65778c}
 #permission{background:transparent;color:#163652;margin:6px auto;box-shadow:none}
 .card span{white-space:pre-line}
 @media(max-width:374px){.when{grid-template-columns:1fr}}
+.surface{position:relative;overflow:hidden;border-radius:18px;background:#dce5f2;isolation:isolate;direction:ltr}
+#mini{height:172px;cursor:pointer}
+.surface img.leaflet-tile{border-radius:0;background:transparent;object-fit:fill}
+.pin,.credit,.fail{position:absolute;z-index:1000}
+.pin{pointer-events:none;left:50%;top:50%;transform:translate(-50%,-94%);filter:drop-shadow(0 2px 3px #132f5888)}
+.pin svg{display:block;width:39px;height:39px;fill:#174e98;stroke:white;stroke-width:1.4}
+.credit{bottom:0;right:0;background:#ffffffe0;padding:1px 6px;color:#143652;font:12px/18px sans-serif}
+.fail{top:6px;left:50%;transform:translateX(-50%);font-size:12px;background:white;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.mapstatus{font-size:13px;text-align:center;margin:6px auto;color:#365473}
+#picker{background:#edf6ff;color:#163652;gap:10px}
+#picker .surface{flex:1;width:100%;min-height:0}
+#bigmap{height:100%}
+#picker .row{justify-content:space-between}
+#picker button{width:auto;min-width:58px;padding:9px 14px;flex:none}
+#picker #confirm{font-size:23px;background:#163652;color:white;padding:4px 16px}
+#picker .leaflet-control-zoom a{color:#163652}
 </style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog>
-<script>
+<script src="leaf.js"></script><script>
 const $=q=>document.querySelector(q),main=$('main')
 const paths={doc:'M5 3H15L20 8V21H5Z M14 3V9H20 M9 14L11 16L16 11',bill:'M5 21V3L8 5L12 3L16 5L19 3V21L16 19L12 21L8 19Z M9 10H15 M9 14H13',bell:'M3 17Q6 14 6 10A6 6 0 0 1 18 10Q18 14 21 17Z M10 20Q12 23 14 20 M12 2V4',plus:'M12 4V20M4 12H20',arrow:'M15 6L9 12L15 18',back:'M9 6L15 12L9 18',cam:'M3 9V4H8M16 4H21V9M3 15V20H8M16 20H21V15M5 12H19M9 8H15M9 16H15',enter:'M14 4H20V20H14M3 12H15M10 7L15 12L10 17'}
 function icon(k,c=''){return '<svg class="'+c+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
@@ -91,7 +107,7 @@ function esc(s){let e=document.createElement('div');e.textContent=s;return e.inn
 function card(k,title,sub,action,g=''){return '<button class="card" onclick="'+action+'"><i class="badge '+g+'">'+icon(k)+'</i><span>'+esc(title)+'<small>'+esc(sub)+'</small></span>'+icon('arrow')+'</button>'}
 const logo='<svg aria-hidden="true" viewBox="0 0 310 282"><defs><linearGradient id="l" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#6ecffb"/><stop offset=".8" stop-color="#6f73fe"/><stop offset="1" stop-color="#bb9afc"/></linearGradient></defs><circle cx="154" cy="143" r="118" fill="none" stroke="white"/><g stroke="url(#l)" fill="none" stroke-width="41"><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(-48 155 140)"/><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(48 155 140)" opacity=".83"/></g><circle cx="244" cy="61" r="17" fill="url(#l)"/></svg>'
 function go(p){
- if(waiting)abortFix()
+ releaseMaps()
  page=p;scrollTo(0,0);document.body.className=p=='login'?'welcome':''
  if(p=='login'){main.innerHTML=`<div class="art">${logo}</div><div class="glass"><h1>مساعدي</h1><small>فواتيرك وتذكيراتك في مكان واحد</small><button class="primary" onclick="go('home')">دخول</button></div>`;return}
  let title={home:'',bills:'فواتيري',list:'فاتورة سابقة',rem:'تذكيراتي',bill:item?.id?'تفاصيل الفاتورة':'فاتورة جديدة',alarm:item?.id?'تعديل التذكير':'تذكير جديد'}[p]
@@ -107,33 +123,98 @@ function list(q=''){
  $('section').innerHTML=data.map(x=>card(a?'bell':'bill',x.alarm&&x.name.length>85?x.name.slice(0,85)+'…':x.name,x.date.replace('T',' • ')+(x.point?' • موقع محفوظ':'')+(a&&x.date<local()?' • مضى الموعد':x.price?' • '+x.price+' ر.س':''),'edit('+x.id+','+a+')',a?'gold':'')).join('')||'<div class="empty">'+icon(a?"bell":"bill")+(q?'لا توجد نتائج':a?'لا توجد تذكيرات بعد':'لا توجد فواتير محفوظة')+'</div>'
 }
 function back(){
+ if(picker){closeMap();return}
  if($('aside')){stopCam();$('aside')?.remove();return}
  if($('dialog').open){$('dialog').close();return}
  if(page=='login'){Phone.close();return}
  go(({home:'login',list:'bills',bill:item?.id?'list':'bills',alarm:'rem'})[page]||'home')
 }
-let point=null, serial=0, waiting=false
-function locationUI(error=''){
- const el=$('#place')
- $('#save').disabled=waiting
- el.innerHTML=waiting?'<button type="button" onclick="abortFix()">جارٍ تحديد الموقع… إلغاء</button>':
- (point?`<button type="button" onclick="Phone.map(point.lat,point.lon)">${icon('pin')} عرض على الخريطة</button>
- <small>دقة الموقع التقريبية ${point.accuracy} م</small>
- <div class="row"><button type="button" onclick="findPlace()">تحديث الموقع</button><button type="button" onclick="point=null;locationUI()">إزالة</button></div>`:
- `<button type="button" onclick="findPlace()">${icon('pin')} حفظ موقعي الحالي</button>`)
- if(error)el.insertAdjacentHTML('beforeend','<small role="alert">'+error+'</small>')
+let point=null, serial=0, waiting=false, previewMap, picker, gps, touched=false
+function abortFix(){if(waiting){waiting=false;serial++;Phone.cancelFix()}}
+function releaseMaps(){
+ abortFix()
+ previewMap?.remove();previewMap=null
+ if(picker)closeMap()
 }
-function abortFix(){waiting=false;serial++;Phone.cancelFix();locationUI()}
-function findPlace(){waiting=true;locationUI();Phone.fix(++serial)}
+function makeMap(el,center,zoom,full){
+ const m=L.map(el,{zoomControl:full,dragging:full,touchZoom:full,doubleClickZoom:full,
+  keyboard:full,scrollWheelZoom:full,boxZoom:false,zoomAnimation:false,minZoom:3,maxZoom:19,
+  attributionControl:false}).setView(center,zoom)
+ const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:0})
+ const warn=el.parentNode.querySelector('.fail')
+ tiles.on('tileerror',()=>warn.hidden=false)
+ tiles.on('load',()=>{
+  if(!el.isConnected)return
+  const box=el.getBoundingClientRect()
+  warn.hidden=[...el.querySelectorAll('img.leaflet-tile-loaded')].some(i=>{
+   const b=i.getBoundingClientRect()
+   return i.naturalWidth&&b.left<=box.x+box.width/2&&b.right>=box.x+box.width/2&&b.top<=box.y+box.height/2&&b.bottom>=box.y+box.height/2
+  })
+ })
+ tiles.addTo(m)
+ return m
+}
+function surface(id){
+ return `<div class="surface"><div id="${id}"></div><span class="pin">${icon('pin')}</span>
+ <a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+ <span class="fail" hidden>تعذّر تحميل الخريطة</span></div>`
+}
+function locationUI(){
+ previewMap?.remove();previewMap=null
+ const pos=point||gps
+ $('#place').innerHTML=surface('mini')+`<div class="mapstatus"></div>`+
+ (point?`<div class="row"><button type="button" onclick="Phone.map(point.lat,point.lon)">فتح في الخرائط</button><button type="button" onclick="point=null;locationUI()">إزالة</button></div>`:'')
+ const mini=$('#mini')
+ mini.tabIndex=0;mini.setAttribute('role','button');mini.setAttribute('aria-label','اختيار الموقع على الخريطة')
+ mini.onclick=openMap
+ mini.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMap()}}
+ previewMap=makeMap(mini,pos?[pos.lat,pos.lon]:[24,45],pos?16:4,false)
+ $('#place .pin').hidden=!pos
+ $('.mapstatus').textContent=point?'الموقع المحدد · اضغط لتغييره':gps?'موقعك الحالي · اضغط لتحديد المكان':waiting?'جارٍ تحديد موقعك…':'اضغط لاختيار مكان على الخريطة'
+}
+function findPlace(){
+ abortFix();waiting=true
+ if(picker){touched=false;$('#hint').textContent='جارٍ تحديد موقعك…'}
+ Phone.fix(++serial)
+}
 function gotFix(id,result,code){
  if(page!='alarm'||serial!=id||!waiting)return
  waiting=false
- if(result)point=result
- locationUI(['','تعذّر تحديد الموقع، حاول مرة أخرى','اسمح بالوصول إلى الموقع من إعدادات التطبيق','شغّل خدمة الموقع ثم حاول مرة أخرى'][code])
+ if(result)gps=result
+ if(picker){
+  if(!touched&&result)picker.setView([result.lat,result.lon],16)
+  if(!touched)$('#hint').textContent=result?'حرّك الخريطة أو اضغط على المكان':'تعذّر تحديد موقعك، اختر المكان يدويًا'
+ }
+ if(!point)locationUI()
+}
+function openMap(){
+ if(picker)return
+ document.activeElement?.blur()
+ touched=false
+ document.body.insertAdjacentHTML('beforeend',`<aside id="picker" role="dialog" aria-label="اختيار الموقع">
+ <div class="row"><button onclick="closeMap()">إلغاء</button><strong>اختيار الموقع</strong><button id="confirm" aria-label="تأكيد الموقع" onclick="acceptMap()">✓</button></div>
+ ${surface('bigmap')}
+ <div class="row"><small id="hint">حرّك الخريطة أو اضغط على المكان</small><button onclick="findPlace()">موقعي</button></div></aside>`)
+ picker=makeMap($('#bigmap'),previewMap.getCenter(),previewMap.getZoom(),true)
+ picker.on('dragstart zoomstart',()=>{touched=true})
+ picker.on('click',e=>{touched=true;picker.panTo(e.latlng,{animate:false})})
+ const moved=()=>{$('#hint').textContent='اضغط ✓ لتأكيد المكان'}
+ picker.on('dragend click zoomend',moved)
+}
+function closeMap(){
+ picker.remove();picker=null;$('#picker').remove()
+}
+function acceptMap(){
+ picker.stop()
+ const c=picker.getCenter().wrap()
+ if(Math.abs(c.lat)>85.05113||(!touched&&!point&&!gps))return msg('اختر موقعًا على الخريطة أولًا')
+ abortFix()
+ point={lat:c.lat,lon:c.lng}
+ closeMap();locationUI()
 }
 paths.pin='M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
 function reminderForm(){
- point=item.point||null
+ point=item.point||null;gps=null
  main.innerHTML+=`<form>
  <label for="name">محتوى التذكير</label>
  <textarea id="name" required maxlength="2000" rows="4" placeholder="اكتب محتوى التذكير"></textarea>
@@ -150,6 +231,7 @@ function reminderForm(){
  $('#date').value=item.date.slice(0,10)
  $('#time').value=item.date.slice(11,16)
  $('form').onsubmit=e=>{e.preventDefault();save()}
+ if(!point)findPlace()
  locationUI()
  permissionUI()
 }
@@ -178,7 +260,6 @@ function removeItem(){if(waiting)abortFix();$('dialog').close();save(true)}
 function save(del=false){
  let a=item.alarm,name=$('#name').value.trim(),date=$('#date').value+(a?'T'+$('#time').value:''),t=Date.parse(date)
  if(!del){
- if(waiting)return
  if(!name)return msg(a?'اكتب محتوى التذكير':'أدخل الاسم')
  if(!a&&!photo)return msg('التقط صورة الفاتورة أولًا')
  if(a&&!(t>Date.now()))return msg('اختر وقتًا قادمًا')
