@@ -61,6 +61,18 @@ dialog{color:inherit;width:84%;max-width:360px;text-align:center;background:#f1f
 dialog::backdrop{background:#142a4677}
 @media(max-width:350px){main{padding:16px 13px}.card{padding:15px 10px;gap:8px}.badge{width:48px;height:48px}.row{gap:6px}.row button{padding:12px 6px}form{padding:13px}.glass small{font-size:14px}}
 @media(orientation:landscape) and (min-width:560px){.welcome main{flex-direction:row;align-items:center;max-width:900px;gap:16px}.glass{width:54%;padding:20px}.art svg{height:70vh}}
+textarea{display:block;width:100%;resize:vertical;min-height:120px;background:#ffffffed;color:inherit;font:inherit;padding:13px;border:1px solid #c8dcee;border-radius:17px}
+textarea:focus{outline:2px solid #4467c2}
+textarea::placeholder{color:#65778c}
+.when{display:grid;grid-template-columns:1.13fr 1fr;gap:9px;margin-top:16px}
+.when>*{min-width:0}
+.when input{font-size:15px;padding:10px 6px;height:51px;text-align:center}
+#place button{background:#e5f2ff;border-color:#b1caea;color:#204777}
+#place small{margin:6px 0;text-align:center}
+#place .row button{font-size:14px;padding:8px}
+#permission{background:transparent;color:#163652;margin:6px auto;box-shadow:none}
+.card span{white-space:pre-line}
+@media(max-width:374px){.when{grid-template-columns:1fr}}
 </style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog>
 <script>
@@ -79,6 +91,7 @@ function esc(s){let e=document.createElement('div');e.textContent=s;return e.inn
 function card(k,title,sub,action,g=''){return '<button class="card" onclick="'+action+'"><i class="badge '+g+'">'+icon(k)+'</i><span>'+esc(title)+'<small>'+esc(sub)+'</small></span>'+icon('arrow')+'</button>'}
 const logo='<svg aria-hidden="true" viewBox="0 0 310 282"><defs><linearGradient id="l" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#6ecffb"/><stop offset=".8" stop-color="#6f73fe"/><stop offset="1" stop-color="#bb9afc"/></linearGradient></defs><circle cx="154" cy="143" r="118" fill="none" stroke="white"/><g stroke="url(#l)" fill="none" stroke-width="41"><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(-48 155 140)"/><rect x="64" y="93" width="183" height="94" rx="47" transform="rotate(48 155 140)" opacity=".83"/></g><circle cx="244" cy="61" r="17" fill="url(#l)"/></svg>'
 function go(p){
+ if(waiting)abortFix()
  page=p;scrollTo(0,0);document.body.className=p=='login'?'welcome':''
  if(p=='login'){main.innerHTML=`<div class="art">${logo}</div><div class="glass"><h1>مساعدي</h1><small>فواتيرك وتذكيراتك في مكان واحد</small><button class="primary" onclick="go('home')">دخول</button></div>`;return}
  let title={home:'',bills:'فواتيري',list:'فاتورة سابقة',rem:'تذكيراتي',bill:item?.id?'تفاصيل الفاتورة':'فاتورة جديدة',alarm:item?.id?'تعديل التذكير':'تذكير جديد'}[p]
@@ -91,7 +104,7 @@ function go(p){
 }
 function list(q=''){
  let a=page=='rem',data=rows.filter(x=>x.alarm==a&&x.name.toLowerCase().includes(q.trim().toLowerCase())).sort((x,y)=>a?x.date.localeCompare(y.date):y.date.localeCompare(x.date)||y.id-x.id)
- $('section').innerHTML=data.map(x=>card(a?'bell':'bill',x.name,x.date.replace('T',' • ')+(a&&x.date<local()?' • مضى الموعد':x.price?' • '+x.price+' ر.س':''),'edit('+x.id+','+a+')',a?'gold':'')).join('')||'<div class="empty">'+icon(a?"bell":"bill")+(q?'لا توجد نتائج':a?'لا توجد تذكيرات بعد':'لا توجد فواتير محفوظة')+'</div>'
+ $('section').innerHTML=data.map(x=>card(a?'bell':'bill',x.alarm&&x.name.length>85?x.name.slice(0,85)+'…':x.name,x.date.replace('T',' • ')+(x.point?' • موقع محفوظ':'')+(a&&x.date<local()?' • مضى الموعد':x.price?' • '+x.price+' ر.س':''),'edit('+x.id+','+a+')',a?'gold':'')).join('')||'<div class="empty">'+icon(a?"bell":"bill")+(q?'لا توجد نتائج':a?'لا توجد تذكيرات بعد':'لا توجد فواتير محفوظة')+'</div>'
 }
 function back(){
  if($('aside')){stopCam();$('aside')?.remove();return}
@@ -99,13 +112,60 @@ function back(){
  if(page=='login'){Phone.close();return}
  go(({home:'login',list:'bills',bill:item?.id?'list':'bills',alarm:'rem'})[page]||'home')
 }
+let point=null, serial=0, waiting=false
+function locationUI(error=''){
+ const el=$('#place')
+ $('#save').disabled=waiting
+ el.innerHTML=waiting?'<button type="button" onclick="abortFix()">جارٍ تحديد الموقع… إلغاء</button>':
+ (point?`<button type="button" onclick="Phone.map(point.lat,point.lon)">${icon('pin')} عرض على الخريطة</button>
+ <small>دقة الموقع التقريبية ${point.accuracy} م</small>
+ <div class="row"><button type="button" onclick="findPlace()">تحديث الموقع</button><button type="button" onclick="point=null;locationUI()">إزالة</button></div>`:
+ `<button type="button" onclick="findPlace()">${icon('pin')} حفظ موقعي الحالي</button>`)
+ if(error)el.insertAdjacentHTML('beforeend','<small role="alert">'+error+'</small>')
+}
+function abortFix(){waiting=false;serial++;Phone.cancelFix();locationUI()}
+function findPlace(){waiting=true;locationUI();Phone.fix(++serial)}
+function gotFix(id,result,code){
+ if(page!='alarm'||serial!=id||!waiting)return
+ waiting=false
+ if(result)point=result
+ locationUI(['','تعذّر تحديد الموقع، حاول مرة أخرى','اسمح بالوصول إلى الموقع من إعدادات التطبيق','شغّل خدمة الموقع ثم حاول مرة أخرى'][code])
+}
+paths.pin='M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
+function reminderForm(){
+ point=item.point||null
+ main.innerHTML+=`<form>
+ <label for="name">محتوى التذكير</label>
+ <textarea id="name" required maxlength="2000" rows="4" placeholder="اكتب محتوى التذكير"></textarea>
+ <div class="when">
+ <div><label for="date">التاريخ</label><input type="date" id="date" required></div>
+ <div><label for="time">الوقت</label><input type="time" id="time" required></div>
+ </div>
+ <label>الموقع <small style="display:inline">اختياري</small></label>
+ <div id="place" aria-live="polite"></div>
+ <button class="primary" id="save">حفظ التذكير</button>
+ </form>`
+ if(item.id)main.insertAdjacentHTML('beforeend',`<button class="danger" onclick="$('dialog').showModal()">حذف</button>`)
+ $('#name').value=item.name
+ $('#date').value=item.date.slice(0,10)
+ $('#time').value=item.date.slice(11,16)
+ $('form').onsubmit=e=>{e.preventDefault();save()}
+ locationUI()
+ permissionUI()
+}
+function permissionUI(){
+ if(page!='alarm')return
+ $('#permission')?.remove()
+ if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button id="permission" class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>')
+}
+window.addEventListener('focus',permissionUI)
 function edit(id,a){
  item=rows.find(x=>x.id==id)||{alarm:a,name:'',date:a?local(Date.now()+3600000):local().slice(0,10)}
  photo=original=enhanced=''
  go(a?'alarm':'bill')
- main.innerHTML+='<form><label for="name">'+(a?'بماذا أذكّرك؟':'اسم المنتج')+'</label><input id="name" required maxlength="100" placeholder="'+(a?'مثال، تجديد التأمين':'مثال، غسالة')+'">'+(a?'':'<label>صورة الفاتورة</label><div id="pic"></div><label for="price">المبلغ بالريال <small style="display:inline">اختياري</small></label><input id="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">')+'<label for="date">'+(a?'التاريخ والوقت':'تاريخ الفاتورة')+'</label><input required id="date" type="'+(a?'datetime-local':'date')+'"><button class="primary" id="save">حفظ '+(a?'التذكير':'الفاتورة')+'</button></form>'+(id?'<button class="danger" onclick="$(\'dialog\').showModal()">حذف</button>':'')
+ if(a)return reminderForm()
+ main.innerHTML+='<form><label for="name">'+'اسم المنتج'+'</label><input id="name" required maxlength="100" placeholder="'+'مثال، غسالة'+'">'+(a?'':'<label>صورة الفاتورة</label><div id="pic"></div><label for="price">المبلغ بالريال <small style="display:inline">اختياري</small></label><input id="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">')+'<label for="date">'+'تاريخ الفاتورة'+'</label><input required id="date" type="'+'date'+'"><button class="primary" id="save">حفظ '+(a?'التذكير':'الفاتورة')+'</button></form>'+(id?'<button class="danger" onclick="$(\'dialog\').showModal()">حذف</button>':'')
  $('#name').value=item.name;$('#date').value=item.date;$('form').onsubmit=e=>{e.preventDefault();save()}
- if(a){if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>');return}
  $('#price').value=item.price||''
  if(id){$('#save').disabled=true;let f=db.transaction('images').objectStore('images').get(id);f.onsuccess=()=>{if(page=='bill'&&item.id==id){photo=f.result||'';preview();$('#save').disabled=false}}}else preview()
 }
@@ -114,18 +174,19 @@ function preview(){
  if(photo)$('#pic img').src=photo
 }
 function zoom(){document.body.insertAdjacentHTML('beforeend','<aside><div id="viewer"><img onclick="this.style.width=this.style.width?\'\':\'220%\'"></div><button onclick="back()">إغلاق</button></aside>');$('#viewer img').src=photo}
-function removeItem(){$('dialog').close();save(true)}
+function removeItem(){if(waiting)abortFix();$('dialog').close();save(true)}
 function save(del=false){
- let a=item.alarm,name=$('#name').value.trim(),date=$('#date').value,t=Date.parse(date)
+ let a=item.alarm,name=$('#name').value.trim(),date=$('#date').value+(a?'T'+$('#time').value:''),t=Date.parse(date)
  if(!del){
- if(!name)return msg('أدخل الاسم')
+ if(waiting)return
+ if(!name)return msg(a?'اكتب محتوى التذكير':'أدخل الاسم')
  if(!a&&!photo)return msg('التقط صورة الفاتورة أولًا')
  if(a&&!(t>Date.now()))return msg('اختر وقتًا قادمًا')
  if(a&&!Phone.enabled()){msg('فعّل الإشعارات لحفظ التذكير');Phone.allow();return}}
  $('#save').disabled=true
  let tx=db.transaction(['items','images'],'readwrite'),s=tx.objectStore('items'),im=tx.objectStore('images'),id=item.id
  if(del){s.delete(id);im.delete(id)}else{
- let r=s.put({...item,name,date,price:a?'':$('#price').value})
+ let r=s.put({...item,...(a?{point}:{}),name,date,price:a?'':$('#price').value})
  r.onsuccess=()=>{id=r.result;if(!a)im.put(photo,id)}}
  tx.onabort=()=>{$('#save').disabled=false;msg('تعذّر الحفظ، تحقق من مساحة الجهاز')}
  tx.oncomplete=()=>{if(a){if(del)Phone.cancel(id);else Phone.set(id,name,t)}refresh(a?'rem':'list');msg(del?'تم الحذف':'تم الحفظ')}
