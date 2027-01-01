@@ -1,9 +1,9 @@
 <!doctype html><html lang="ar" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="leaf.css"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{color-scheme:light;--ink:#182951;--soft:#516486;--mint:#3456bd;--edge:#dce5f5;--bg:#edf4ff;--paper:#ffffffad;--gold:#954d13}
+:root{color-scheme:light;--ink:#243853;--soft:#516486;--mint:#4763aa;--edge:#dce5f5;--bg:#edf4ff;--paper:#ffffffad;--gold:#954d13}
 body{margin:0;background:#f3f7ff;color:var(--ink);font:16px/1.58 "Noto Sans Arabic",system-ui,sans-serif}
-body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 75% 47% at 5% 16%,#bfe6ff,transparent),radial-gradient(ellipse 80% 38% at 100% 32%,#e3d7ff,transparent),radial-gradient(ellipse 80% 50% at 0 90%,#c9f5f4,transparent),linear-gradient(160deg,#edf4ff,#fbfcff 68%,#e9eaff);z-index:-1}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 8% 26%,#b8dfff,transparent 51%),radial-gradient(circle at 95% 42%,#f3cfff,transparent 58%),#f3f9ff;z-index:-1}
 main,aside,dialog,#msg{direction:rtl}
 main{max-width:560px;margin:auto;padding:20px 19px 124px;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit;min-width:0;border:0;padding:0;background:none}
@@ -18,20 +18,15 @@ h2{font-size:18px}
 small{color:var(--soft);font-size:13px;font-weight:400;display:block}
 .row,header,.line,.brand,.tools,nav,.bar{display:flex;align-items:center;gap:10px}
 header,.line,nav,.bar{justify-content:space-between}
-header{margin-bottom:15px}header>.gem{font-size:44px}
-.brand{font-size:23px;font-weight:bold}
-.gem{--a:#48d6ff;--b:#2661ff;--c:#8665f6;--shadow:#4e72f64a;display:block;position:relative;width:1em;height:1em;font-size:50px;flex:none;isolation:isolate}
-.violet{--a:#e8a7ff;--b:#9b52f8;--c:#5b52e5;--shadow:#873ce94d}
-.rose{--a:#ffca7a;--b:#ff746e;--c:#ef519d;--shadow:#f4686b4d}
-.aqua{--a:#63f0e5;--b:#0fbdba;--c:#0892d4;--shadow:#00a4aa4a}
-.gem b,.gem span{position:absolute;display:grid;place-items:center;border-radius:29%}
-.gem b{inset:5% 5% 18% 19%;transform:rotate(14deg);background:linear-gradient(140deg,var(--a),var(--b) 53%,var(--c));box-shadow:inset 0 .025em .05em #fffd,inset 0 -.035em .04em #30306726,0 .12em .2em var(--shadow)}
-.gem span{inset:22% 15% 3% 3%;background:linear-gradient(135deg,#ffffffab,#ffffff26 51%,#ffffff77),linear-gradient(30deg,var(--c),transparent 67%);border:1px solid #ffffffe6;box-shadow:inset 0 .025em .06em #fff9,inset 0 -.025em .055em #fffa,0 .07em .14em var(--shadow);backdrop-filter:blur(.055em)}
-.gem span:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(148deg,#fff6,transparent 42%)}
-.gem svg{width:.49em;height:.49em;color:white;stroke-width:2.2;filter:drop-shadow(0 .022em .025em #28367455)}
+header{margin-bottom:15px}.gem{display:grid;place-items:center;position:relative;width:1em;height:1em;font-size:48px;flex:none;border-radius:50%;background:radial-gradient(circle at 32% 18%,white 1%,#a5dcff 21%,#7487ff 56%,#aea0ff 68%,#fff 88%);color:#fff;box-shadow:0 .12em .25em #7379cf40,inset 0 0 .12em #fff9;border:1px solid #fff9}
+.gem svg{width:.51em;height:.51em;stroke-width:1.8;filter:drop-shadow(0 1px 2px #3451b977)}
+.rose,.timeline:nth-of-type(even) .gem,.entry:nth-of-type(even) .gem{background:radial-gradient(circle at 32% 18%,white 1%,#f3c8ff 21%,#c777f6 55%,#e2b0ff 70%,white 88%)}
+.violet{filter:hue-rotate(23deg)}
+.square{background:none;border:0;box-shadow:none;padding:0}
+.square .gem{font-size:39px}
 .brand .gem{font-size:43px}
 .square,.row button,.feature,.week,.wallet,.entry,.search,.timeline,.event,form,.ticket,.filters,nav,dialog,.scan,.launch,aside .bar{border:1px solid white;background:linear-gradient(128deg,#fffffff5,#ffffff8c);box-shadow:inset 0 1px 2px white,0 9px 26px #405fa20d;backdrop-filter:blur(18px);border-radius:24px}
-.square,.row button{border-radius:16px;padding:0 11px;min-width:44px;color:var(--mint)}
+.row button{border-radius:16px;padding:0 11px;min-width:44px;color:var(--mint)}
 .row button{flex:1;font-size:14px}
 .primary,nav button.add,.week .on{background:linear-gradient(130deg,#326de8,#6653e6);color:white;box-shadow:inset 0 2px 4px #ffffff70,0 6px 16px #5263df38}
 .primary{min-height:54px;width:100%;border-radius:20px;padding:0 20px}
@@ -52,9 +47,7 @@ nav .gem{font-size:33px}
 nav .active{color:#294ec2;background:#e8efff;border-radius:20px}
 nav button.add{flex:none;width:46px;border-radius:18px;margin-right:6px}
 .dock{padding:6px;border-radius:24px}
-.launch{padding:14px 7px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
-.launch button,.tools button{flex-direction:column;font-size:13px;gap:6px;flex:1}
-.launch .gem,.tools .gem{font-size:59px}
+.tools button{flex:1;flex-direction:column}
 .line{margin:12px 0 7px}
 .link{color:var(--mint);font-size:14px}
 .week{padding:6px;display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:13px}
@@ -156,7 +149,33 @@ form{backdrop-filter:none}
 #picker .pin svg,#place .pin svg{fill:#5458da}
 .fail{color:white}
 @media(orientation:landscape) and (min-width:570px){.welcome{display:grid;grid-template-columns:1fr 1fr;max-width:860px;align-items:center}.art{width:220px}.art .gem:first-child{font-size:130px}}
-</style>
+.today{display:flex;flex-direction:column;width:100%;gap:24px;margin:28px 0 23px}
+.today .gem{font-size:clamp(92px,15vh,123px);outline:1px solid white;outline-offset:9px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair button,.wallet,.entry,.timeline,.search,form,.ticket,.event,nav,.dock{background:linear-gradient(120deg,#ffffffea,#ffffff61);border:1px solid white;box-shadow:0 10px 25px #6c84c31a,inset 0 1px 5px #fff9;border-radius:22px}
+.pair button{padding:14px 5px;flex-direction:column;font-size:15px}
+.pair .gem{font-size:54px}
+header .gem{font-size:40px}
+.wallet{flex-direction:column;text-align:center;gap:2px;padding:18px}
+.wallet b{font:700 32px/1.45 system-ui}
+.wallet strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+.timeline time{order:3;font-size:14px;color:var(--ink)}
+.week{border:none;background:none;box-shadow:none;padding:0;margin:15px 0}
+.week .on{background:#4763aa;box-shadow:none}
+.filters{margin-bottom:12px}
+nav,.dock{border-radius:40px;background:#ffffffdb;backdrop-filter:blur(19px);bottom:13px;left:18px;right:18px}
+nav button{min-height:42px;color:#8290ac}
+nav .active{background:none;color:#4763aa}
+nav .active svg{stroke-width:2.6}
+nav svg{width:25px;height:25px}
+.primary{background:linear-gradient(110deg,#5477d3,#705fc4);border-radius:40px;min-height:52px;color:white}
+section+.primary{margin-top:12px}
+.group{display:none}
+.gem span{display:contents}
+.entry,.timeline{padding:12px;border-radius:19px}
+.line{margin:13px 0 6px}
+@media(max-width:350px){.pair button{font-size:14px}.entry,.timeline{padding:9px}.timeline time{font-size:12px}}
+header .square{background:none;border:none;box-shadow:none;padding:0}.gem{font-style:normal}.entry .gem,.timeline .gem{font-size:43px}</style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add"></dialog>
 <script src="leaf.js"></script><script>
 const $=q=>document.querySelector(q),main=$('main')
@@ -177,7 +196,7 @@ const when=x=>dateText(x.date)+(x.alarm?' · '+new Date(x.date).toLocaleTimeStri
 Object.assign(paths,{check:'M4 13L9 18L20 6',clock:'M12 7V12L16 14M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12',edit:'M4 16L16 4L20 8L8 20H4Z M14 6L18 10'})
 Object.assign(paths,{wallet:'M20 8V5Q20 3 18 3H5Q2 3 2 6V18Q2 21 5 21H21V8H5Q2 8 2 6M22 13H16V17H22Z',calendar:'M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M8 15H10M14 15H16',capture:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13'})
 function glass(k,color='blue'){
- return `<i aria-hidden="true" class="gem ${color}"><b></b><span>${icon(k)}</span></i>`
+ return `<i aria-hidden="true" class="gem ${color}">${icon(k)}</i>`
 }
 const brand='<div class="brand">'+glass('check')+'مساعدي</div>'
 const clock=()=>new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})
@@ -188,18 +207,18 @@ const short=(s,opts)=>new Date(s+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',
 const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2})
 const empty=(k,t)=>`<div class="empty">${icon(k)}${t}</div>`
 const primary=(title,action,k='plus')=>`<button class="primary" onclick="${action}">${icon(k)}${title}</button>`
-const plus=a=>`<button class="square" aria-label="${a?'تذكير جديد':'فاتورة جديدة'}" onclick="edit(0,${a})">${icon('plus')}</button>`
+const plus=a=>`<button class="square" aria-label="${a?'تذكير جديد':'فاتورة جديدة'}" onclick="edit(0,${a})">${glass('plus')}</button>`
 let filter='all',chosen='',origin='home',query='',currentId=0
 function entry(x){
  const open='detail('+x.id+')'
- if(x.alarm)return `<button class="timeline ${Date.parse(x.date)<=Date.now()?'old':''}" onclick="${open}">${glass('bell',Date.parse(x.date)<=Date.now()?'violet':'rose')}<time>${timeText(x.date)}</time><span><strong>${esc(x.name)}</strong>${x.point?'<small>موقع محفوظ</small>':''}</span></button>`
+ if(x.alarm)return `<button class="timeline ${Date.parse(x.date)<=Date.now()?'old':''}" onclick="${open}">${glass('bell',Date.parse(x.date)<=Date.now()?'violet':'rose')}<time>${timeText(x.date)}</time><span><strong>${esc(x.name)}</strong><small>${dateText(dayOf(x))}</small>${x.point?'<small>موقع محفوظ</small>':''}</span></button>`
  return `<button class="entry" onclick="${open}">${glass('bill','aqua')}<span><strong>${esc(x.name)}</strong><small>${dateText(x.date)}</small></span>${x.price?'<b class="money">'+money(x.price)+' ر.س</b>':''}${icon('arrow')}</button>`
 }
 function start(p){
  releaseMaps();page=p;main.className=p=='login'?'welcome':'';scrollTo(0,0)
 }
 function head(title,end=''){
- return `<header><button class="square" aria-label="رجوع" onclick="back()">${icon('back')}</button><h2>${title}</h2>${end||'<span style="width:44px"></span>'}</header>`
+ return `<header><button class="square" aria-label="رجوع" onclick="back()">${glass('back')}</button><h2>${title}</h2>${end||'<span style="width:44px"></span>'}</header>`
 }
 function go(p,keep=false){
  if(p=='list')p='bills'
@@ -207,20 +226,23 @@ function go(p,keep=false){
  if(p=='login'){main.innerHTML=`<div class="art">${glass('check')}${glass('bill','aqua')}${glass('bell','rose')}</div><div><h1>مساعدي</h1><p>فواتيرك ومواعيدك في مكان واحد</p><button class="primary" onclick="go('home')">دخول ${icon('left')}</button></div>`;return}
  if(!keep){chosen='';query='';filter='all'}
  const a=p=='rem'
- const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" onclick="go('${k}')">${glass(ic,k=='home'?'blue':k=='rem'?'rose':'aqua')}${name}</button>`
- const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}<button class="add" aria-label="إضافة" onclick="addMenu()">${icon('plus')}</button></nav>`
+ const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" aria-label="${name}" onclick="go('${k}')">${icon(ic)}</button>`
+ const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}<button aria-label="إضافة" onclick="addMenu()">${icon('plus')}</button></nav>`
+ const next=rows.filter(x=>x.alarm&&Date.parse(x.date)>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))[0]
  if(p=='home'){
- main.innerHTML=`<header>${brand}<small>${dateText(day())}</small></header>
- <div class="launch"><button onclick="go('bills')">${glass('wallet','aqua')}فواتيري</button><button onclick="go('rem')">${glass('bell','rose')}تذكيراتي</button><button onclick="edit(0,false)">${glass('capture')}فاتورة جديدة</button><button onclick="edit(0,true)">${glass('calendar','violet')}تذكير جديد</button></div>
- <div class="line"><h2>هذا الأسبوع</h2><small id="now">${clock()}</small></div><div class="week"></div><div id="focus"></div>
- <div class="line"><h2>أحدث الفواتير</h2><button class="link" onclick="go('bills')">عرض الكل ${icon('arrow')}</button></div>${invoices().slice(0,2).map(entry).join('')||empty('bill','لا توجد فواتير بعد')}${nav}`
- week(chosen);return
+ main.innerHTML=`<header><h1>مساعدي</h1><button aria-label="جدول الأسبوع" onclick="go('rem')">${glass('calendar')}</button></header>
+ <button class="today" onclick="go('rem')">${glass('calendar')}<b>${short(day(),{weekday:'long',day:'numeric',month:'long'})}</b></button>
+ <div class="pair"><button onclick="edit(0,false)">${glass('capture')}فاتورة جديدة</button><button onclick="edit(0,true)">${glass('bell','rose')}تذكير جديد</button></div>
+ <div class="line"><h2>موعدك القادم</h2><button class="link" onclick="go('rem')">عرض الكل</button></div>${next?entry(next):'<button class="timeline" onclick="edit(0,true)">'+glass('bell')+'لا توجد مواعيد قادمة</button>'}
+ <div class="line"><h2>آخر فاتورة</h2><button class="link" onclick="go('bills')">عرض الكل</button></div>${invoices().slice(0,1).map(entry).join('')||'<button class="entry" onclick="edit(0,false)">'+glass('bill')+'أضف أول فاتورة</button>'}${nav}`
+ return
  }
  main.innerHTML=`<header><h1>${a?'تذكيراتي':'فواتيري'}</h1>${plus(a)}</header>`+(a?
- `<div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${['all','future','past'][i]==filter?'on':''}" onclick="filter='${['all','future','past'][i]}';$('.filters .on').className='';this.className='on';list()">${s}</button>`).join('')}</div>`:
- `<div class="wallet"><div><small>إجمالي الفواتير</small><b id="total"></b> ر.س<small id="count"></small></div>${glass('wallet','aqua')}</div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+nav
- if(!a)$('.search input').value=query
- list()
+ `<button class="wallet next" onclick="${next?'detail('+next.id+')':'edit(0,true)'}"><small>موعدك القادم</small><b>${next?timeText(next.date):'لا مواعيد'}</b><strong>${next?esc(next.name):'إضافة تذكير'}</strong>${next?'<small>'+dateText(dayOf(next))+'</small>':''}</button><div class="week"></div>
+ <div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${['all','future','past'][i]==filter?'on':''}" onclick="filter='${['all','future','past'][i]}';$('.filters .on').className='';this.className='on';week('')">${s}</button>`).join('')}</div>`:
+ `<div class="wallet"><small>إجمالي الفواتير</small><div><b id="total"></b> ر.س</div><small id="count"></small></div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+primary(a?'تذكير جديد':'فاتورة جديدة','edit(0,'+a+')')+nav
+ if(a)week(chosen)
+ else{$('.search input').value=query;list()}
 }
 function addMenu(){
  const d=$('#add')
@@ -236,8 +258,7 @@ function week(selected){
  const s=local(+d).slice(0,10)
  return `<button class="${s==(chosen||day())?'on':''}" onclick="week(chosen=='${s}'?'':'${s}')"><small>${['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][i]}</small>${d.getDate()}${all.some(x=>dayOf(x)==s)?'<i></i>':''}</button>`
  }).join('')
- const data=all.filter(x=>chosen?dayOf(x)==chosen:Date.parse(x.date)>Date.now()),x=data[0]
- $('#focus').innerHTML=`<button class="feature" onclick="${x?'detail('+x.id+')':'edit(0,true)'}"><span><span class="tag">${icon('clock')}${chosen?dateText(chosen):'التذكير القادم'}</span><strong>${x?esc(x.name):'لا توجد مواعيد'}</strong><small>${x?(chosen?timeText(x.date):when(x)):'＋ إضافة تذكير'}</small></span>${glass('clock','violet')}</button>`+(chosen?data.slice(1).map(entry).join(''):'')
+ list()
 }
 function list(){
  if(page=='bills'){
@@ -249,7 +270,7 @@ function list(){
  return
  }
  const future=x=>Date.parse(x.date)>Date.now()
- const data=rows.filter(x=>x.alarm&&(filter=='all'||future(x)==(filter=='future'))).sort((x,y)=>future(x)!=future(y)?(future(x)?-1:1):x.date.localeCompare(y.date)*(future(x)?1:-1))
+ const data=rows.filter(x=>x.alarm&&(!chosen||dayOf(x)==chosen)&&(filter=='all'||future(x)==(filter=='future'))).sort((x,y)=>future(x)!=future(y)?(future(x)?-1:1):x.date.localeCompare(y.date)*(future(x)?1:-1))
  let last=''
  $('section').innerHTML=data.map(x=>{
  const stamp=dayOf(x)+(future(x)?'+':'-'),title=last==stamp?'':`<div class="group">${dayOf(x)==day()?'اليوم':dateText(dayOf(x))}${future(x)?'':' · سابق'}</div>`
@@ -381,7 +402,7 @@ window.addEventListener('focus',permissionUI)
 function edit(id,a){
  if(['home','rem','bills'].includes(page))origin=page
  let d=local(Date.now()+3600000)
- if(a&&origin=='home'&&chosen&&chosen>day())d=chosen+d.slice(10)
+ if(a&&origin=='rem'&&chosen&&chosen>day())d=chosen+d.slice(10)
  item=rows.find(x=>x.id==id)||{alarm:a,name:'',date:a?d:day()}
  photo=original=enhanced=''
  start(a?'alarm':'bill')
