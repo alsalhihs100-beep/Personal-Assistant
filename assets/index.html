@@ -254,6 +254,74 @@ header .create .gem{font-size:33px}
 .tabPage::-webkit-scrollbar{display:none}
 main:not(.tabPage):not(.welcome){scroll-padding-bottom:110px}
 @media(max-width:340px){header .create{font-size:12px;padding:4px 8px}header h1{font-size:23px}}
+main.compose{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 17px;--tone:#355fc9;--wash:#eaf2ff;--sheet:linear-gradient(125deg,#fffffff5,#ffffffac)}
+main.note{--tone:#7550bd;--wash:#f0eaff}
+.compose header{display:flex;justify-content:start;gap:12px;margin:0;padding:13px 0}
+.compose header h1{font-size:23px}
+.compose header button{background:#ffffffc4;border:1px solid white;border-radius:50%;width:44px;color:var(--tone)}
+.compose header .gem{margin-right:auto;font-size:43px}
+.compose form{display:flex;flex-direction:column;gap:15px;background:none;box-shadow:none;border:none;border-radius:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 2px 20px;scroll-padding:12px;scrollbar-width:none}
+.compose form::-webkit-scrollbar{display:none}
+.compose form>*{flex:none}
+.compose footer{padding:10px 2px 15px}
+.compose footer button{border-radius:19px;min-height:54px;font-size:17px;background:linear-gradient(120deg,#397ce6,#525ccc)}
+.note footer button{background:linear-gradient(115deg,#657ae6,#8654c9)}
+.compose input,.compose textarea{background:none;border:0;box-shadow:none;outline:none;border-radius:0}
+.compose label{margin:0;font-size:14px;color:#42577b}
+.compose small{font-size:13px}
+.compose .fieldbox:focus-within{box-shadow:0 0 0 2px #6684e99c}
+.paper{background:#fff;border-radius:24px;padding:22px 20px 18px;position:relative;box-shadow:0 12px 22px #5067b00f;margin-bottom:9px}
+.paper:after{content:'';position:absolute;bottom:-8px;height:12px;left:20px;right:20px;background:linear-gradient(135deg,white 50%,transparent 51%) 0 0/16px 16px repeat-x,linear-gradient(225deg,white 50%,transparent 51%) 0 0/16px 16px repeat-x}
+.paper .total{text-align:center;padding:0 0 18px;border-bottom:2px dashed #dce6f4}
+.total .sumInput{display:flex;align-items:center;justify-content:center;color:#345bc7;gap:8px}
+.total #price{width:5ch;max-width:78%;padding:0;line-height:1.4;font:700 42px/1.4 system-ui;text-align:center;appearance:textfield}
+.total #price::-webkit-inner-spin-button{appearance:none}
+.total #price::placeholder{color:#7891cc}
+.total b{white-space:nowrap;font-size:18px}
+.total label span{font-weight:400;color:#647896}
+.purchase{padding:17px 0 12px;border-bottom:1px solid #e7edf5}
+.purchase input{padding:7px 0;font-size:19px;font-weight:600}
+.purchase:focus-within,.total:focus-within{border-color:var(--tone)}
+.daterow{display:flex;align-items:center;gap:10px;padding-top:15px}
+.daterow>svg{color:var(--tone)}
+.daterow .choice{flex:1;text-align:left;padding:10px 0}
+.choice{position:relative;min-width:0;display:block}
+.choice input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.choice input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0}
+.choice output{color:var(--tone);font-size:15px;font-weight:bold;pointer-events:none}
+.choice:focus-within output{text-decoration:underline}
+.attach{display:flex;width:100%;text-align:right;justify-content:start;gap:15px;padding:19px 17px;min-height:112px;border:1px solid white;border-radius:23px;background:linear-gradient(115deg,#dbe9ff,#f8fdff);box-shadow:inset 0 2px 5px white,0 6px 15px #4770c412}
+.attach .gem{font-size:67px}
+.attach span{flex:1}
+.attach strong{font-size:18px;display:block;margin-bottom:4px}
+.attach>svg{color:var(--tone)}
+.compose #pic.hasPhoto{padding:10px;border-radius:22px;background:var(--sheet)}
+.compose #pic img{height:clamp(105px,20vh,185px);background:#eaf2fc}
+.compose #pic .row button{font-size:13px}
+.composer,.schedule,.where{padding:16px;border-radius:23px;background:var(--sheet);border:1px solid white;box-shadow:0 6px 20px #4157ac0a}
+.composer{background:linear-gradient(120deg,#fff,#fcf8ff);padding:15px 17px}
+.compose .cap{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:bold}
+.cap svg{width:20px;color:var(--tone)}
+.cap small{margin-right:auto;font-size:12px}
+.composer textarea{display:block;font-size:18px;padding:0;line-height:32px;height:96px;min-height:0;resize:none;background:repeating-linear-gradient(transparent 0 31px,#e7e5f5 31px 32px)}
+.schedule .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.split .choice{padding:11px;border-radius:16px;background:#efedff}
+.split .choice+ .choice{background:#eaf4ff;--tone:#355fc9}
+.split .choice span{font-size:13px;display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.split svg{width:17px;height:17px;color:var(--tone)}
+.split output{font-size:16px}
+.schedule .quick{gap:5px;margin-top:11px}
+.schedule .quick button{font-size:12px;min-height:38px;color:#51467f;background:#fffc;border:1px solid #dddff1;border-radius:25px}
+.schedule .quick .picked{background:#7651c3;color:white}
+.where{padding:13px}
+.where .cap{margin:0 3px 9px}
+.where #mini{height:clamp(108px,17vh,155px)}
+.where .mapstatus{margin:6px 0 0;font-size:12px}
+.where .row{margin-top:8px}
+#permission{margin:0;min-height:44px}
+@media(max-width:355px){main.compose{padding:0 12px}.compose header h1{font-size:21px}.schedule,.composer{padding:13px}.split output{font-size:14px}.schedule .quick button{font-size:11px}.attach{padding:15px 12px;gap:9px}.attach .gem{font-size:56px}.paper{padding:19px 15px}.daterow{gap:6px}.choice output{font-size:14px}}
+@media(max-height:740px){.compose form{gap:10px}.compose header{padding:7px 0}.compose footer{padding:6px 0 10px}.composer textarea{height:65px}.where #mini{height:102px}.schedule,.composer,.where{padding:12px}}
+@media(max-height:470px){.compose header .gem{display:none}.compose header h1{font-size:18px}.compose footer button{min-height:43px}.compose header{padding:3px 0}}
 </style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add"></dialog>
 <script src="leaf.js"></script><script>
@@ -485,15 +553,22 @@ paths.pin='M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z M15 9a3 3 0 1 1-6 0a3 3
 function permissionUI(){
  if(page!='alarm')return
  $('#permission')?.remove()
- if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button id="permission" class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>')
+ if(!Phone.enabled())$('#editor').insertAdjacentHTML('afterbegin','<button id="permission" class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>')
 }
 window.addEventListener('focus',permissionUI)
+function displayChoice(n){
+ const date=$('#date').value,time=$('#time')?.value
+ $('#dateText').textContent=date?dateText(date):'اختيار التاريخ'
+ if(!$('#time'))return
+ $('#timeText').textContent=time?timeText('2027-01-01T'+time):'اختيار الوقت'
+ document.querySelectorAll('.quick button').forEach((x,i)=>x.classList.toggle('picked',n===[30,60,0][i]))
+}
 function preset(n){
  const d=new Date()
  if(n===0){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}
  else d.setMinutes(d.getMinutes()+n)
  $('#date').value=local(+d).slice(0,10)
- $('#time').value=local(+d).slice(11,16)
+ $('#time').value=local(+d).slice(11,16);displayChoice(n)
 }
 function edit(id,a){
  if(['home','rem','bills'].includes(page))origin=page
@@ -503,28 +578,46 @@ function edit(id,a){
  photo=original=enhanced=''
  start(a?'alarm':'bill')
  const title=a?(id?'تعديل التذكير':'تذكير جديد'):(id?'تعديل الفاتورة':'فاتورة جديدة')
- const date=`<div><label for="date">${a?'التاريخ':'تاريخ الفاتورة'}</label><input type="date" required id="date"></div>`
- main.innerHTML=head(title,glass(a?'bell':'bill',a?'rose':'aqua'))+`<form>`+(a?
- `<div><label for="name">محتوى التذكير</label><textarea id="name" rows="3" maxlength="2000" required placeholder="اكتب محتوى التذكير"></textarea></div>
- <div><div class="fields">${date}<div><label for="time">الوقت</label><input type="time" id="time" required></div></div><div class="quick"><button type="button" onclick="preset(30)">بعد نصف ساعة</button><button type="button" onclick="preset(60)">بعد ساعة</button><button type="button" onclick="preset(0)">غدًا ٩ ص</button></div></div>
- <div><div class="line" style="margin-top:0"><h2>الموقع</h2><small>اختياري</small></div><div id="place"></div></div>`:
- `<div id="pic"></div><div><label for="name">اسم المنتج</label><input required maxlength="100" id="name" placeholder="مثال، سماعات"></div>
- <div><label for="price">المبلغ · اختياري</label><div class="amount"><input type="number" id="price" inputmode="decimal" placeholder="0.00" step="0.01" min="0"><b>ر.س</b></div></div>${date}`)+
- `<div class="dock"><button id="save" class="primary">${icon('check')}${id?'حفظ التعديلات':a?'حفظ التذكير':'حفظ الفاتورة'}</button></div></form>`
+ main.className='compose '+(a?'note':'receiptEdit')
+ const select=(key,text,symbol)=>`<label class="choice" for="${key}">${symbol?'<span>'+icon(symbol)+text+'</span>':''}<output id="${key}Text"></output><input required type="${key}" aria-label="${text}" id="${key}"></label>`
+ main.innerHTML=`<header><button aria-label="رجوع" onclick="back()">${icon('back')}</button><h1>${title}</h1>${glass(a?'bell':'bill',a?'rose':'blue')}</header>
+ <form id="editor">`+(a?
+ `<div class="composer fieldbox">
+ <label class="cap" for="name">${icon('edit')} محتوى التذكير <small id="length" dir="ltr"></small></label>
+ <textarea id="name" maxlength="2000" rows="3" required placeholder="اكتب ما تريد تذكّره"></textarea></div>
+ <div class="schedule"><div class="split">${select('date','التاريخ','calendar')}${select('time','الوقت','clock')}</div>
+ <div class="quick"><button type="button" onclick="preset(30)">بعد نصف ساعة</button><button type="button" onclick="preset(60)">بعد ساعة</button><button type="button" onclick="preset(0)">غدًا ٩ ص</button></div></div>
+ <div class="where"><div class="cap">${icon('pin')} الموقع<small>اختياري</small></div><div id="place"></div></div>`:
+ `<div class="paper"><div class="total"><label for="price">المبلغ <span>· اختياري</span></label>
+ <div class="sumInput"><input type="number" min="0" step="0.01" inputmode="decimal" id="price" placeholder="0.00" dir="ltr"><b>ر.س</b></div></div>
+ <div class="purchase"><label for="name">اسم المنتج</label><input id="name" required maxlength="100" placeholder="مثال، سماعات لاسلكية"></div>
+ <div class="daterow">${icon('calendar')}<label for="date">تاريخ الفاتورة</label>${select('date','تاريخ الفاتورة','')}${icon('arrow')}</div></div>
+ <div id="pic"></div>`)+
+ `</form><footer><button id="save" form="editor" type="submit" class="primary">${icon('check')}${id?'حفظ التعديلات':a?'حفظ التذكير':'حفظ الفاتورة'}</button></footer>`
  $('#name').value=item.name;$('#date').value=item.date.slice(0,10)
  $('form').onsubmit=e=>{e.preventDefault();save()}
  if(a){
  $('#time').value=item.date.slice(11,16);point=item.point||null;gps=null
+ const count=()=>{$('#length').textContent=$('#name').value.length+' / 2000'}
+ $('#name').oninput=count;count()
  if(!point)findPlace()
  locationUI();permissionUI()
  }else{
  $('#price').value=item.price||''
+ const fitPrice=()=>{$('#price').style.width=Math.max(5,$('#price').value.length+1)+'ch';$('#price').style.fontSize=$('#price').value.length>7?'26px':'42px'}
+ $('#price').oninput=fitPrice;fitPrice()
  if(id){$('#save').disabled=true;loadImage(id,()=>{preview();$('#save').disabled=false})}else preview()
  }
+ displayChoice()
+ document.querySelectorAll('.choice input').forEach(input=>{
+  input.oninput=input.onchange=()=>displayChoice()
+  input.onclick=()=>{try{input.showPicker?.()}catch(e){}}
+ })
 }
 function preview(){
+ $('#pic').classList.toggle("hasPhoto",!!photo)
  $('#pic').innerHTML=photo?`<img onclick="zoom()" alt="تكبير الفاتورة"><div class="row"><button type="button" onclick="camera()">${icon('cam')} إعادة التصوير</button>${original?`<button type="button" onclick="photo=photo==original?enhanced:original;preview()">${photo==original?'تحسين النص':'الأصلية'}</button>`:''}</div>`:
- `<button type="button" class="scan" onclick="camera()">${glass('capture')}تصوير الفاتورة<small>ضع المستند داخل الإطار</small></button>`
+ `<button type="button" class="attach" onclick="camera()">${glass('capture')}<span><strong>تصوير الفاتورة</strong><small>التقاط صورة للمستند</small></span>${icon('arrow')}</button>`
  if(photo)$('#pic img').src=photo
 }
 function magnify(step){
@@ -544,7 +637,7 @@ function save(del=false){
  let a=item.alarm,name=del?item.name:$('#name').value.trim(),date=del?item.date:$('#date').value+(a?'T'+$('#time').value:''),t=Date.parse(date)
  if(!del){
  if(!name)return msg(a?'اكتب محتوى التذكير':'أدخل الاسم')
- if(!a&&!photo)return msg('التقط صورة الفاتورة أولًا')
+ if(!a&&!photo){$('#pic').scrollIntoView({block:'center'});return msg('التقط صورة الفاتورة أولًا')}
  if(a&&!(t>Date.now()))return msg('اختر وقتًا قادمًا')
  if(a&&!Phone.enabled()){msg('فعّل الإشعارات لحفظ التذكير');Phone.allow();return}}
  const submit=del?$('.danger'):$('#save');submit.disabled=true
