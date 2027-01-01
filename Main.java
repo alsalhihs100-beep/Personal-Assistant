@@ -134,12 +134,24 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xffeffaff);
   WebSettings w=web.getSettings();
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/1.4 (sa.alsalhi.mosaedi.personal)");
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
   web.setWebViewClient(new WebViewClient(){
-   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+    if("https://www.openstreetmap.org/copyright".equals(r.getUrl().toString())){
+     try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(ActivityNotFoundException ignored){}
+    }
+    return true;
+   }
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
-    try{if(URL.equals(r.getUrl().toString()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){}
+    Uri uri=r.getUrl();
+    if("https".equals(uri.getScheme())&&"tile.openstreetmap.org".equals(uri.getAuthority())
+       &&uri.getPath().matches("/[0-9]+/[0-9]+/[0-9]+[.]png")&&!r.isForMainFrame())return null;
+    try{
+     if("https://appassets.androidplatform.net/leaf.js".equals(uri.toString()))return new WebResourceResponse("application/javascript","UTF-8",getAssets().open("leaf.js"));
+     if("https://appassets.androidplatform.net/leaf.css".equals(uri.toString()))return new WebResourceResponse("text/css","UTF-8",getAssets().open("leaf.css"));
+     if(URL.equals(r.getUrl().toString()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){}
     return new WebResourceResponse("text/plain","UTF-8",null);
    }
   });
