@@ -24,9 +24,12 @@ function go(n,calendar=false,restore=false){
  ;[home,ledger,agenda][n]()
 }
 function card(r){
- const symbol=r.alarm?r.point?'pin':'bell':/كهرباء/.test(r.name)?'bolt':/قهوة/.test(r.name)?'coffee':'bill'
+ const symbol=r.alarm?r.point?'pin':'bell':/مياه|ماء/.test(r.name)?'water':/نت|إنترنت/.test(r.name)?'wifi':/جوال/.test(r.name)?'mobile':/كهرباء/.test(r.name)?'bolt':/قهوة/.test(r.name)?'coffee':'bill'
  return `<button class="card" onclick="detail(${r.id})">${crystal(symbol)}<span><strong>${escapeText(r.name)}</strong><small>${dateLabel(r.date)} ${r.point?' · موقع محفوظ':''}</small></span><b>${r.alarm?timeLabel(r.date):r.price?money(r.price)+' ر.س':''}</b>${icon('left')}</button>`
 }
+paths.water='M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2Z'
+paths.wifi='M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20H12.1'
+paths.mobile='M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2M11 19H13'
 paths.bolt='M14 2L4 14H11L10 22L20 10H13Z'
 paths.coffee='M3 9H17V15Q17 20 12 20H8Q3 20 3 15Z M17 10H19A3 3 0 0 1 19 16H17 M6 3V5M10 3V5M14 3V5'
 function list(data,empty='لا توجد نتائج'){
@@ -45,15 +48,16 @@ function menu(){
  popup.showModal()
 }
 popup.onclick=e=>{if(!e.target.closest('button,img'))popup.close()}
+let payment=''
 function ledger(){
  const data=bills(),months=[...new Set(data.map(r=>r.date.slice(0,7)))]
  if(!months.includes(month))month=''
  $('#body').innerHTML=`<article class="balance"><div class="line"><span>إجمالي الفواتير</span><select aria-label="الشهر" onchange="month=this.value;search()"><option value="">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${month==m?'selected':''}>${dateLabel(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div><h1 id="sum"></h1><div class="stack">${icon('wallet')}</div></article>
- <label class="query">${icon('search')}<input type="search" id="q" placeholder="ابحث باسم المنتج" oninput="search()"></label><div id="results"></div>`
+ <label class="query">${icon('search')}<input type="search" id="q" placeholder="ابحث باسم المنتج" oninput="search()"></label><div class="filters">${[['','الكل'],['paid','مدفوعة'],['pending','معلقة']].map(([v,t])=>`<button class="${payment===v?'on':''}" onclick="payment='${v}';for(const b of this.parentNode.children)b.classList.toggle('on',b===this);search()">${t}</button>`).join('')}</div><div id="results"></div>`
  search()
 }
 function search(){
- const data=bills().filter(r=>r.date.startsWith(month)&&r.name.toLowerCase().includes($('#q').value.trim().toLowerCase()))
+ const data=bills().filter(r=>(!payment||r.payment===payment)&&r.date.startsWith(month)&&r.name.toLowerCase().includes($('#q').value.trim().toLowerCase()))
  $('#sum').textContent=sum(data)+' ر.س'
  let prev=''
  $('#results').innerHTML=data.length?data.map(r=>{
@@ -129,12 +133,13 @@ function edit(a,r={}){
  `<article class="paper">
  <div id="pic"></div><button type="button" class="camera" onclick="capture()"><span class="scan">${icon('capture')}</span><span>تصوير الفاتورة</span></button>
  <div class="tear"></div>
- <label class="field">${icon('bill')}<span>اسم المنتج<input required id="name" placeholder="أدخل اسم المنتج"></span></label>
+ <label class="field">${icon('bill')}<span>اسم المنتج أو الخدمة<input required id="name" placeholder="أدخل اسم المنتج"></span></label>
  <label class="field">${icon('calendar')}<span>تاريخ الفاتورة<input id="date" type="date" required></span></label>
  <div class="tear"></div>
- <label class="amount">${icon('wallet')} المبلغ <small>اختياري</small><span><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00">ر.س</span></label></article>`}
+ <label class="amount">${icon('wallet')} المبلغ <small>اختياري</small><span><input id="price" type="number" inputmode="decimal" min="0" step=".01" placeholder="0.00">ر.س</span></label><label class="line" style="margin-top:14px">حالة الفاتورة<select id="payment"><option value="">غير محددة</option><option value="paid">مدفوعة</option><option value="pending">معلقة</option></select></label></article>`}
  </form>`,`<footer><button class="primary" form="entry">${icon('check')} حفظ ${a?'التذكير':'الفاتورة'}</button></footer>`)
  $('#name').value=r.name||''
+ if(!a)$('#payment').value=r.payment||''
  if(a){
   $('#minutes').value=r.minutes||3;duration(0)
   $('#near').checked=!!(r.minutes&&Phone.active(r.id))
@@ -147,7 +152,7 @@ function edit(a,r={}){
  if(r.date||!a)$('#date').value=(r.date||day()).slice(0,10)
 }
 function capture(){
- Phone.systemCamera(JSON.stringify({id:item.id,name:$('#name').value,price:$('#price').value,date:$('#date').value}))
+ Phone.systemCamera(JSON.stringify({id:item.id,payment:$('#payment').value,name:$('#name').value,price:$('#price').value,date:$('#date').value}))
 }
 async function loadImage(r){
  const box=$('#pic')
@@ -200,6 +205,7 @@ async function save(remove=false){
   if(minutes&&!Phone.canWatch())return msg('فعّل الموقع الدقيق ثم احفظ')
   if(alarm&&!minutes&&date<=local())return msg('اختر وقتًا قادمًا')
   r={alarm,name,date,minutes,price:alarm?'':$('#price').value,point:alarm?point:null}
+  if(!alarm)r.payment=$('#payment').value
   if(item.id)r.id=item.id
  }
  busy=true
