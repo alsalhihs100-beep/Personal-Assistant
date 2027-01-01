@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="sa.alsalhi.mosaedi.personal" android:versionCode="13" android:versionName="5.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="sa.alsalhi.mosaedi.personal" android:versionCode="14" android:versionName="5.5">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
@@ -9,6 +9,7 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 <application android:allowBackup="false" android:label="مساعدي" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:supportsRtl="true">
+<provider android:name=".Main$PhotoProvider" android:authorities="sa.alsalhi.mosaedi.personal.photos" android:exported="false" android:grantUriPermissions="true"/>
 <activity android:name=".Main" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>
