@@ -59,11 +59,17 @@ public class Main extends Activity {
  public void onCreate(Bundle state){
   super.onCreate(state);
   web=new WebView(this);
-  setContentView(web);
-  if(Build.VERSION.SDK_INT>=35)web.setOnApplyWindowInsetsListener((v,i)->{
+  android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+  root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+  root.setBackgroundColor(0xfff5f7f4);
+  web.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+  web.setHorizontalScrollBarEnabled(false);
+  root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+  setContentView(root);
+  if(Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,i)->{
    android.graphics.Insets s=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime()|WindowInsets.Type.displayCutout());
    v.setPadding(s.left,s.top,s.right,s.bottom);return WindowInsets.CONSUMED;});
-  getWindow().getDecorView().setSystemUiVisibility(8192);
+  getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xfff5f7f4);
   WebSettings w=web.getSettings();
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
@@ -92,6 +98,6 @@ public class Main extends Activity {
   }
  }
  public void onBackPressed(){web.evaluateJavascript("back()",null);}
- protected void onPause(){web.evaluateJavascript("stopCam()",null);super.onPause();}
+ protected void onStop(){web.evaluateJavascript("stopCam()",null);super.onStop();}
  protected void onDestroy(){web.destroy();super.onDestroy();}
 }
