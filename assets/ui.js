@@ -13,10 +13,13 @@ const mark='<div class="mark">'+icon('check')+'</div>'
 function start(){
  screen('start',`<div class="orbit">${mark}${['bill','bell','wallet','calendar'].map(crystal).join('')}</div><h1>مساعدي</h1><p>لإدارة فواتيرك وتذكيراتك بسهولة</p><button class="primary" onclick="go(0)">دخول ${icon('enter')}</button>`)
 }
-function go(n){
+let calendarMode=false
+function go(n,calendar=false,restore=false){
+ calendarMode=n===2&&calendar
+ if(n===2&&!restore){offset=filter=0;selected=calendarMode?day():''}
  tab=n
- const nav='<nav>'+[['home','الرئيسية','go(0)'],['calendar','التقويم',"offset=filter=0;selected=day();go(2)"],['plus','إضافة','menu()'],['bill','فواتيري','go(1)'],['bell','تذكيراتي','go(2)']].map(([k,label,fn],i)=>`<button aria-label="${label}" onclick="${fn}" class="${i==[0,3,4][n]?'on':''}" ${i==2?'id="create"':''}>${icon(k)}<span>${label}</span></button>`).join('')+'</nav>'
- const top=`<header>${n?crystal(n==1?'bill':'bell'):mark}<div><h1>${n?tabs[n]:'مساعدي'}</h1><small>${['مساعدك لتنظيم فواتيرك وتذكيراتك','أرشيف الفواتير','مواعيدك وتنبيهاتك'][n]}</small></div>${n?`<button onclick="edit(${n==2})">${icon('plus')} ${n==1?'فاتورة جديدة':'تذكير جديد'}</button>`:'<button aria-label="تذكيراتي" onclick="go(2)">'+icon('bell')+'</button>'}</header>`
+ const nav='<nav>'+[['home','الرئيسية','go(0)'],['calendar','التقويم',"go(2,true)"],['plus','إضافة','menu()'],['bill','فواتيري','go(1)'],['bell','تذكيراتي','go(2)']].map(([k,label,fn],i)=>`<button aria-label="${label}" onclick="${fn}" class="${i==(calendarMode?1:[0,3,4][n])?'on':''}" ${i==2?'id="create"':''}>${icon(k)}<span>${label}</span></button>`).join('')+'</nav>'
+ const top=`<header>${n?crystal(n==1?'bill':'bell'):mark}<div><h1>${calendarMode?'التقويم':n?tabs[n]:'مساعدي'}</h1><small>${['مساعدك لتنظيم فواتيرك وتذكيراتك','أرشيف الفواتير','مواعيدك وتنبيهاتك'][n]}</small></div>${n?`<button onclick="edit(${n==2})">${icon('plus')} ${n==1?'فاتورة جديدة':'تذكير جديد'}</button>`:'<button aria-label="تذكيراتي" onclick="go(2)">'+icon('bell')+'</button>'}</header>`
  screen('list',top+'<div id="body"></div>',nav)
  ;[home,ledger,agenda][n]()
 }
@@ -60,7 +63,7 @@ function search(){
   return title+card(r)
  }).join(''):`<p class="empty">${bills().length?'لا توجد نتائج':'ستظهر فواتيرك هنا بعد التصوير'}</p>`
 }
-function shift(n){offset=Math.max(0,offset+n);selected='';filter=0;agenda()}
+function shift(n){offset=Math.max(0,offset+n);selected=calendarMode?day(offset):'';filter=0;agenda()}
 function isWatching(r){return r.minutes&&Phone.active(r.id)}
 function agenda(){
  const data=reminders()
@@ -208,7 +211,7 @@ async function save(remove=false){
    Phone.watch(id,r.name,r.point?.lat||0,r.point?.lon||0,remove?0:r.minutes||0)
    offset=filter=0;selected=''
   }else month=''
-  rows=await records.all();go(tab);msg(remove?'تم الحذف':'تم الحفظ')
+  rows=await records.all();go(tab,calendarMode,true);msg(remove?'تم الحذف':'تم الحفظ')
   if(r.alarm&&!remove&&!Phone.enabled())Phone.allow()
  }catch{popup.close();msg('تعذّر إكمال العملية، تحقق من مساحة التخزين')}
  finally{busy=false}
@@ -219,12 +222,12 @@ function back(){
  if(page=='start')return Phone.close()
  if(page=='list')return tab?go(0):start()
  if(page!='detail'&&item.id)return detail(item.id)
- go(tab)
+ go(tab,calendarMode,true)
 }
 let minute=local()
 setInterval(()=>{
  if(local()==minute)return
- if(!local().startsWith(minute.slice(0,10))){selected='';offset=0;if(page=='alarm')$('#date').min=day()}
+ if(!local().startsWith(minute.slice(0,10))){selected=calendarMode?day():'';offset=0;if(page=='alarm')$('#date').min=day()}
  minute=local()
  if(page=='list'&&tab!=1&&!popup.open){if(tab)agenda();else home()}
 },5000)
