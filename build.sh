@@ -9,9 +9,9 @@ mkdir "$d/classes"
 "$b/aapt2" compile --dir res -o "$d/res.zip"
 "$b/aapt2" link -I "$j" -A assets --manifest AndroidManifest.xml -o "$d/app.apk" "$d/res.zip"
 if [ -n "${ECJ:-}" ]; then
- java -jar "$ECJ" -8 -proc:none -nowarn -bootclasspath "$j" -d "$d/classes" Main.java
+ java -jar "$ECJ" -8 -proc:none -nowarn -classpath "$j" -d "$d/classes" Main.java
 else
- javac -source 8 -target 8 -bootclasspath "$j" -d "$d/classes" Main.java
+ javac -source 8 -target 8 -classpath "$j" -d "$d/classes" Main.java
 fi
 "$b/d8" --min-api 26 --lib "$j" --output "$d" "$d"/classes/sa/alsalhi/mosaedi/personal/*.class
 (cd "$d"; zip -q app.apk classes.dex)
