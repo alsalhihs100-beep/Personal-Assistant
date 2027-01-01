@@ -175,7 +175,86 @@ section+.primary{margin-top:12px}
 .entry,.timeline{padding:12px;border-radius:19px}
 .line{margin:13px 0 6px}
 @media(max-width:350px){.pair button{font-size:14px}.entry,.timeline{padding:9px}.timeline time{font-size:12px}}
-header .square{background:none;border:none;box-shadow:none;padding:0}.gem{font-style:normal}.entry .gem,.timeline .gem{font-size:43px}</style>
+header .square{background:none;border:none;box-shadow:none;padding:0}.gem{font-style:normal}.entry .gem,.timeline .gem{font-size:43px}:root{--soft:#4c6181;--ink:#1c3156;--mint:#3655b0}
+body:before{background:radial-gradient(ellipse 83% 46% at 1% 17%,#bbdfff,transparent),radial-gradient(ellipse 78% 49% at 100% 28%,#edd7ff,transparent),radial-gradient(ellipse 89% 55% at 4% 92%,#d7f3ff,transparent),#f6f8ff}
+main{padding:18px 19px 118px}
+header{margin-bottom:17px}
+header h2{font-size:20px}
+.gem{box-shadow:inset -.035em -.05em .1em #fff9,inset .035em .045em .08em #fff9,0 .1em .19em #516db82b}
+.gem:after{content:'';position:absolute;width:56%;height:32%;border-radius:50%;top:5%;left:13%;transform:rotate(-22deg);background:linear-gradient(#fffb,transparent);pointer-events:none}
+.gem svg{filter:drop-shadow(0 1px 2px #243e99aa);stroke-width:2}
+.art .gem:first-child{transform:rotate(-7deg)}
+.welcome h1{font-size:44px}
+.welcome p{margin-top:4px}
+.welcome .primary{max-width:330px}
+.today{position:relative;isolation:isolate;gap:17px;margin:4px 0 20px}
+.today .gem{font-size:clamp(84px,13vh,122px);outline-offset:6px}
+.today .gem strong{font:650 .39em/1 system-ui;text-shadow:0 2px 6px #2448b477}
+.today:after,.today:before{content:'';position:absolute;top:38%;left:2%;width:28%;height:1px;background:linear-gradient(90deg,transparent,white);z-index:-1}
+.today:after{right:2%;left:auto;transform:scaleX(-1)}
+.today b{font-size:17px}.today small{display:inline}
+#now{font-size:15px;font-weight:600;background:#ffffff94;border:1px solid white;border-radius:30px;padding:5px 15px;color:#394f81}
+.pair button{background:linear-gradient(130deg,#ffffffed,#dfeaffaa);font-size:16px;padding:15px 5px;gap:7px}
+.pair button+button{background:linear-gradient(130deg,#fff,#f4e5ffb3)}
+.pair .gem{font-size:60px}
+.line{margin:16px 0 5px}
+.entry,.timeline{padding:13px 12px;gap:11px;margin-bottom:10px}
+.timeline time,.money{font-size:14px;background:#e9edff;color:#394d9d;padding:5px 9px;border-radius:12px;max-width:42%;white-space:normal;overflow-wrap:anywhere}
+.timeline.old time{background:#eef0f6}
+.entry strong,.timeline strong{font-size:16px}
+.entry small,.timeline small{margin-top:3px}
+nav button{gap:2px;font-size:11px;color:#556886;min-height:50px}
+nav .active{background:#e6ecff;color:#364fa9;border-radius:24px}
+nav svg{width:21px;height:21px}
+nav{padding:6px;gap:2px;border-radius:34px}
+nav button:last-child{flex:none;width:49px;border-radius:50%;background:linear-gradient(145deg,#658bec,#745bc9);color:white}
+.wallet{position:relative;overflow:hidden;background:linear-gradient(125deg,#ffffffdf,#eff2ffb3);padding:17px;isolation:isolate}
+.wallet:before,.wallet:after{content:'';position:absolute;left:-92px;bottom:-92px;width:161px;height:161px;border-radius:50%;box-shadow:0 0 0 15px #fff6,0 0 0 30px #fff4,0 0 0 45px #fff3;background:#bcdbff60;z-index:-1}
+.wallet:after{left:auto;bottom:auto;right:-110px;top:-105px;background:#ecd5ff99}
+.wallet b{color:#304b98;font-size:34px;overflow-wrap:anywhere}
+.wallet small{font-size:14px}
+.wallet strong{max-width:85%}
+.range,.month{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:10px 0;color:#455b80}
+.range button{width:42px;border-radius:50%;background:#ffffffad}
+.range button:nth-child(2){background:none;flex:1;font-size:15px}
+.week{margin:5px 0 16px;gap:3px}
+.week button{background:#ffffff6b;border:1px solid white}
+.week button.on{background:linear-gradient(160deg,#6387e3,#6656bd);border-color:transparent;color:#fff}
+.week button.current:not(.on){border-color:#8a9fde;color:#395abc}
+.formlabel{display:flex;align-items:center;justify-content:space-between}
+form{padding:17px;gap:16px;background:linear-gradient(125deg,#ffffffe8,#ffffff8c)}
+input,textarea{background:#f9fbff;border-color:#cedbef}
+label{font-size:15px}
+.amount{border:1px solid #cedbef;background:#f9fbff}
+.amount input{background:none}
+.scan{gap:5px;background:radial-gradient(circle at 50% 45%,#fff9,transparent 60%),linear-gradient(145deg,#d4efff,#ede6ff);border:1px dashed #8ea6dd}
+.scan .gem{font-size:68px}
+.quick{display:flex;gap:8px;margin-top:10px}
+.quick button{flex:1;min-height:40px;border-radius:13px;font-size:13px;background:#edf2ff;color:#314f9b}
+#place .surface{border:2px solid white;box-shadow:0 4px 15px #6781cd19}
+#picker .bar{padding:12px 16px}
+#picker footer{background:#f5f8ff}
+.ticket,.event{padding:22px 17px;background:linear-gradient(130deg,#fff,#ffffff99)}
+.ticket .line{border-top:2px dashed #cbd7ee}
+.ticket h1,.event h1{font-size:22px}
+.event .tag{margin:auto;background:#e8eeff;border-radius:30px;padding:6px 14px;width:max-content}
+#viewer{display:flex;align-items:flex-start}
+#viewer img{flex:none}
+.zoomtools{display:flex;justify-content:center;align-items:center;gap:16px;color:white}
+.zoomtools button{min-width:48px;border-radius:50%;background:#ffffff20;font-size:21px}
+#camera .bar{background:#f3f8ff;color:#243853}
+.lens{border-radius:17px}
+#camera #snap{outline-color:#c4d9ff}
+#camera #frame{border:2px solid #c7e1ff!important}
+@media(max-width:360px){main{padding:14px 12px 106px}.pair button{font-size:15px;padding:10px 3px}.entry,.timeline{gap:7px;padding:11px 9px}.entry strong,.timeline strong{font-size:14px}.money,.timeline time{padding:4px 6px;font-size:13px}.week small{font-size:10px}form{padding:12px}.fields{gap:7px}.quick button{font-size:12px}.wallet b{font-size:28px}}
+@media(max-height:700px){.today .gem{font-size:76px}.pair .gem{font-size:44px}.line{margin:7px 0 2px}.today{margin:0 0 12px}.pair button{padding:9px 0}.entry,.timeline{padding:9px}}
+header .create{padding:4px 10px 4px 14px;background:#ffffffaf;border:1px solid white;border-radius:30px;font-size:14px;gap:6px}
+header .create .gem{font-size:33px}
+.tabPage{height:calc(100vh - 87px);height:calc(100dvh - 87px);overflow-y:auto;padding-bottom:10px;scrollbar-width:none}
+.tabPage::-webkit-scrollbar{display:none}
+main:not(.tabPage):not(.welcome){scroll-padding-bottom:110px}
+@media(max-width:340px){header .create{font-size:12px;padding:4px 8px}header h1{font-size:23px}}
+</style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add"></dialog>
 <script src="leaf.js"></script><script>
 const $=q=>document.querySelector(q),main=$('main')
@@ -207,15 +286,15 @@ const short=(s,opts)=>new Date(s+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',
 const money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2})
 const empty=(k,t)=>`<div class="empty">${icon(k)}${t}</div>`
 const primary=(title,action,k='plus')=>`<button class="primary" onclick="${action}">${icon(k)}${title}</button>`
-const plus=a=>`<button class="square" aria-label="${a?'تذكير جديد':'فاتورة جديدة'}" onclick="edit(0,${a})">${glass('plus')}</button>`
-let filter='all',chosen='',origin='home',query='',currentId=0
+const plus=a=>`<button class="square create" aria-label="${a?'تذكير جديد':'فاتورة جديدة'}" onclick="edit(0,${a})">${glass('plus')}${a?'تذكير جديد':'فاتورة جديدة'}</button>`
+let filter='all',chosen='',origin='home',query='',weekOffset=0
 function entry(x){
  const open='detail('+x.id+')'
  if(x.alarm)return `<button class="timeline ${Date.parse(x.date)<=Date.now()?'old':''}" onclick="${open}">${glass('bell',Date.parse(x.date)<=Date.now()?'violet':'rose')}<time>${timeText(x.date)}</time><span><strong>${esc(x.name)}</strong><small>${dateText(dayOf(x))}</small>${x.point?'<small>موقع محفوظ</small>':''}</span></button>`
  return `<button class="entry" onclick="${open}">${glass('bill','aqua')}<span><strong>${esc(x.name)}</strong><small>${dateText(x.date)}</small></span>${x.price?'<b class="money">'+money(x.price)+' ر.س</b>':''}${icon('arrow')}</button>`
 }
 function start(p){
- releaseMaps();page=p;main.className=p=='login'?'welcome':'';scrollTo(0,0)
+ releaseMaps();main.scrollTop=0;page=p;main.className=p=='login'?'welcome':['home','rem','bills'].includes(p)?'tabPage':'';scrollTo(0,0)
 }
 function head(title,end=''){
  return `<header><button class="square" aria-label="رجوع" onclick="back()">${glass('back')}</button><h2>${title}</h2>${end||'<span style="width:44px"></span>'}</header>`
@@ -224,23 +303,23 @@ function go(p,keep=false){
  if(p=='list')p='bills'
  start(p)
  if(p=='login'){main.innerHTML=`<div class="art">${glass('check')}${glass('bill','aqua')}${glass('bell','rose')}</div><div><h1>مساعدي</h1><p>فواتيرك ومواعيدك في مكان واحد</p><button class="primary" onclick="go('home')">دخول ${icon('left')}</button></div>`;return}
- if(!keep){chosen='';query='';filter='all'}
+ if(!keep){weekOffset=0;chosen='';query='';filter='all'}
  const a=p=='rem'
- const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" aria-label="${name}" onclick="go('${k}')">${icon(ic)}</button>`
+ const tab=(k,name,ic)=>`<button class="${p==k?'active':''}" aria-label="${name}" onclick="go('${k}')">${icon(ic)}${name}</button>`
  const nav=`<nav>${tab('home','الرئيسية','home')}${tab('bills','فواتيري','bill')}${tab('rem','تذكيراتي','bell')}<button aria-label="إضافة" onclick="addMenu()">${icon('plus')}</button></nav>`
  const next=rows.filter(x=>x.alarm&&Date.parse(x.date)>Date.now()).sort((a,b)=>a.date.localeCompare(b.date))[0]
  if(p=='home'){
- main.innerHTML=`<header><h1>مساعدي</h1><button aria-label="جدول الأسبوع" onclick="go('rem')">${glass('calendar')}</button></header>
- <button class="today" onclick="go('rem')">${glass('calendar')}<b>${short(day(),{weekday:'long',day:'numeric',month:'long'})}</b></button>
+ main.innerHTML=`<header><h1>مساعدي</h1><small id="now">${clock()}</small></header>
+ <button class="today" aria-label="عرض مواعيد اليوم" onclick="go('rem');week(day())"><i class="gem"><strong>${new Date().getDate()}</strong></i><b>${short(day(),{weekday:'long',day:'numeric',month:'long'})} <small>${new Date().getFullYear()}</small></b></button>
  <div class="pair"><button onclick="edit(0,false)">${glass('capture')}فاتورة جديدة</button><button onclick="edit(0,true)">${glass('bell','rose')}تذكير جديد</button></div>
  <div class="line"><h2>موعدك القادم</h2><button class="link" onclick="go('rem')">عرض الكل</button></div>${next?entry(next):'<button class="timeline" onclick="edit(0,true)">'+glass('bell')+'لا توجد مواعيد قادمة</button>'}
  <div class="line"><h2>آخر فاتورة</h2><button class="link" onclick="go('bills')">عرض الكل</button></div>${invoices().slice(0,1).map(entry).join('')||'<button class="entry" onclick="edit(0,false)">'+glass('bill')+'أضف أول فاتورة</button>'}${nav}`
  return
  }
  main.innerHTML=`<header><h1>${a?'تذكيراتي':'فواتيري'}</h1>${plus(a)}</header>`+(a?
- `<button class="wallet next" onclick="${next?'detail('+next.id+')':'edit(0,true)'}"><small>موعدك القادم</small><b>${next?timeText(next.date):'لا مواعيد'}</b><strong>${next?esc(next.name):'إضافة تذكير'}</strong>${next?'<small>'+dateText(dayOf(next))+'</small>':''}</button><div class="week"></div>
+ `<button class="wallet next" onclick="${next?'detail('+next.id+')':'edit(0,true)'}"><small>موعدك القادم</small><b>${next?timeText(next.date):'لا مواعيد'}</b><strong>${next?esc(next.name):'إضافة تذكير'}</strong>${next?'<small>'+dateText(dayOf(next))+'</small>':''}</button><div class="range"><button aria-label="الأسبوع السابق" onclick="shift(-1)">${icon('back')}</button><button id="period" aria-label="العودة لهذا الأسبوع" onclick="shift(0)"></button><button aria-label="الأسبوع التالي" onclick="shift(1)">${icon('arrow')}</button></div><div class="week"></div>
  <div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${['all','future','past'][i]==filter?'on':''}" onclick="filter='${['all','future','past'][i]}';$('.filters .on').className='';this.className='on';week('')">${s}</button>`).join('')}</div>`:
- `<div class="wallet"><small>إجمالي الفواتير</small><div><b id="total"></b> ر.س</div><small id="count"></small></div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+primary(a?'تذكير جديد':'فاتورة جديدة','edit(0,'+a+')')+nav
+ `<div class="wallet"><small>إجمالي الفواتير</small><div><b id="total"></b> ر.س</div><small id="count"></small></div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+nav
  if(a)week(chosen)
  else{$('.search input').value=query;list()}
 }
@@ -250,13 +329,21 @@ function addMenu(){
  d.showModal()
 }
 function invoices(){return rows.filter(x=>!x.alarm).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)}
+function shift(n){
+ weekOffset=n?weekOffset+n:0
+ let d=new Date();d.setDate(d.getDate()-d.getDay()+weekOffset*7)
+ filter='all';$('.filters .on').className='';$('.filters button').className='on';week(n?local(+d).slice(0,10):'')
+}
 function week(selected){
  chosen=selected
+ if(!chosen)weekOffset=0
  const all=rows.filter(x=>x.alarm).sort((x,y)=>x.date.localeCompare(y.date))
  $('.week').innerHTML=Array.from({length:7},(_,i)=>{
- let d=new Date();d.setDate(d.getDate()-d.getDay()+i)
+ let d=new Date();d.setDate(d.getDate()-d.getDay()+i+weekOffset*7)
  const s=local(+d).slice(0,10)
- return `<button class="${s==(chosen||day())?'on':''}" onclick="week(chosen=='${s}'?'':'${s}')"><small>${['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][i]}</small>${d.getDate()}${all.some(x=>dayOf(x)==s)?'<i></i>':''}</button>`
+ if(i==0)$('#period').textContent=chosen?dateText(chosen):'هذا الأسبوع'
+ 
+ return `<button class="${s==chosen?'on':s==day()?'current':''}" onclick="filter='all';$('.filters .on').className='';$('.filters button').className='on';week(chosen=='${s}'?'':'${s}')"><small>${['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][i]}</small>${d.getDate()}${all.some(x=>dayOf(x)==s)?'<i></i>':''}</button>`
  }).join('')
  list()
 }
@@ -266,7 +353,9 @@ function list(){
  $('#total').textContent=money(data.reduce((v,x)=>v+Number(x.price||0),0))
  $('#count').textContent='عدد الفواتير  '+data.length
  $('.wallet small').textContent=query?'إجمالي نتائج البحث':'إجمالي الفواتير'
- $('section').innerHTML=data.map(entry).join('')||empty('bill',query?'لا توجد نتائج':'اضغط + لتصوير أول فاتورة')
+ const groups=new Map()
+ for(const x of data){let key=x.date.slice(0,7);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
+ $('section').innerHTML=Array.from(groups,([key,items])=>`<div class="month"><b>${short(key+'-01',{month:'long',year:'numeric'})}</b><small>${money(items.reduce((v,x)=>v+Number(x.price||0),0))} ر.س</small></div>`+items.map(entry).join('')).join('')||empty('bill',query?'لا توجد نتائج':'اضغط + لتصوير أول فاتورة')
  return
  }
  const future=x=>Date.parse(x.date)>Date.now()
@@ -399,6 +488,13 @@ function permissionUI(){
  if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button id="permission" class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>')
 }
 window.addEventListener('focus',permissionUI)
+function preset(n){
+ const d=new Date()
+ if(n===0){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}
+ else d.setMinutes(d.getMinutes()+n)
+ $('#date').value=local(+d).slice(0,10)
+ $('#time').value=local(+d).slice(11,16)
+}
 function edit(id,a){
  if(['home','rem','bills'].includes(page))origin=page
  let d=local(Date.now()+3600000)
@@ -410,7 +506,7 @@ function edit(id,a){
  const date=`<div><label for="date">${a?'التاريخ':'تاريخ الفاتورة'}</label><input type="date" required id="date"></div>`
  main.innerHTML=head(title,glass(a?'bell':'bill',a?'rose':'aqua'))+`<form>`+(a?
  `<div><label for="name">محتوى التذكير</label><textarea id="name" rows="3" maxlength="2000" required placeholder="اكتب محتوى التذكير"></textarea></div>
- <div class="fields">${date}<div><label for="time">الوقت</label><input type="time" id="time" required></div></div>
+ <div><div class="fields">${date}<div><label for="time">الوقت</label><input type="time" id="time" required></div></div><div class="quick"><button type="button" onclick="preset(30)">بعد نصف ساعة</button><button type="button" onclick="preset(60)">بعد ساعة</button><button type="button" onclick="preset(0)">غدًا ٩ ص</button></div></div>
  <div><div class="line" style="margin-top:0"><h2>الموقع</h2><small>اختياري</small></div><div id="place"></div></div>`:
  `<div id="pic"></div><div><label for="name">اسم المنتج</label><input required maxlength="100" id="name" placeholder="مثال، سماعات"></div>
  <div><label for="price">المبلغ · اختياري</label><div class="amount"><input type="number" id="price" inputmode="decimal" placeholder="0.00" step="0.01" min="0"><b>ر.س</b></div></div>${date}`)+
@@ -431,8 +527,16 @@ function preview(){
  `<button type="button" class="scan" onclick="camera()">${glass('capture')}تصوير الفاتورة<small>ضع المستند داخل الإطار</small></button>`
  if(photo)$('#pic img').src=photo
 }
+function magnify(step){
+ const box=$('#viewer'),im=$('#viewer img')
+ let v=Number(im.dataset.scale),k=step===0?1:Math.min(4,Math.max(1,v+step))
+ const cx=(box.scrollLeft+box.clientWidth/2)/v,cy=(box.scrollTop+box.clientHeight/2)/v
+ im.style.width=k*100+'%';im.dataset.scale=k
+ box.scrollLeft=cx*k-box.clientWidth/2;box.scrollTop=cy*k-box.clientHeight/2
+ $('#level').textContent=k*100+'%'
+}
 function zoom(){
- document.body.insertAdjacentHTML('beforeend',`<aside><div class="bar"><h2>صورة الفاتورة</h2><button class="link" onclick="back()">إغلاق</button></div><div id="viewer"><img alt="الفاتورة" onclick="this.style.width=this.style.width?'':'220%'"></div><center><small>اضغط للتكبير أو التصغير</small></center></aside>`)
+ document.body.insertAdjacentHTML('beforeend',`<aside><div class="bar"><h2>صورة الفاتورة</h2><button class="link" onclick="back()">إغلاق</button></div><div id="viewer"><img alt="الفاتورة" data-scale="1" onclick="magnify(this.dataset.scale==1?1:0)"></div><div class="zoomtools"><button aria-label="تكبير" onclick="magnify(.5)">＋</button><button id="level" onclick="magnify(0)">100%</button><button aria-label="تصغير" onclick="magnify(-.5)">−</button></div></aside>`)
  $('#viewer img').src=photo
 }
 function removeItem(){if(waiting)abortFix();$('dialog').close();save(true)}
