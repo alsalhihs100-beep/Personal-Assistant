@@ -19,11 +19,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Build isolated preview with temporary signing key
         run: |
           set -eu
           for f in assets/*.js; do node --check "$f"; done
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           sed -i 's/sa\.alsalhi\.mosaedi\.personal/sa.alsalhi.mosaedi.personal.preview/g;s/android:label="مساعدي"/android:label="مساعدي تجريبي"/' AndroidManifest.xml
           sed -i 's/sa\.alsalhi\.mosaedi\.personal/sa.alsalhi.mosaedi.personal.preview/g' Main.java
           sed -i 's|personal/\*.class|personal/preview/*.class|' build.sh
