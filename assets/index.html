@@ -214,9 +214,13 @@ main .today{padding:20px 0 52px;background:linear-gradient(140deg,#ffffffdb,#b4c
 #create span{display:grid;place-items:center;width:59px;height:59px;border-radius:18px;background:linear-gradient(140deg,#aa88ff,#6b42c9);box-shadow:inset 0 2px 4px #fff9,0 6px 16px #464eb43d;color:white}
 #create svg{width:29px;height:29px;stroke-width:2;transform:rotate(-45deg)}
 #create:active{transform:rotate(45deg) scale(.94)}
-#add .tools{display:flex;justify-content:space-around;gap:10px}
-#add .tools button{flex:1;background:#ffffff94;border:1px solid white;border-radius:20px;padding:15px 3px}
-#add .link{margin-top:12px}
+#add{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;border:0;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none}
+#add[open]{display:flex;align-items:center;justify-content:center;gap:clamp(24px,10vw,52px)}
+#add::backdrop{background:#ebf1ff89;backdrop-filter:blur(9px)}
+#add button{display:flex;flex-direction:column;gap:13px;min-width:110px;font-size:17px;color:#192f58;text-shadow:0 1px 6px white,0 0 12px white}
+#add button .gem{font-size:clamp(78px,24vw,96px);box-shadow:inset 0 2px 8px white,0 10px 22px #5764b839}
+.range button:disabled{opacity:0;pointer-events:none}
+
 .wallet{position:relative;overflow:hidden;background:linear-gradient(125deg,#ffffffdf,#eff2ffb3);padding:17px;isolation:isolate}
 .wallet:before,.wallet:after{content:'';position:absolute;left:-92px;bottom:-92px;width:161px;height:161px;border-radius:50%;box-shadow:0 0 0 15px #fff6,0 0 0 30px #fff4,0 0 0 45px #fff3;background:#bcdbff60;z-index:-1}
 .wallet:after{left:auto;bottom:auto;right:-110px;top:-105px;background:#ecd5ff99}
@@ -332,7 +336,7 @@ main.note{--tone:#7550bd;--wash:#f0eaff}
 @media(max-height:740px){.compose form{gap:10px}.compose header{padding:7px 0}.compose footer{padding:6px 0 10px}.composer textarea{height:65px}.where #mini{height:102px}.schedule,.composer,.where{padding:12px}}
 @media(max-height:470px){.compose header .gem{display:none}.compose header h1{font-size:18px}.compose footer button{min-height:43px}.compose header{padding:3px 0}}
 </style>
-<main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add"></dialog>
+<main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog><dialog id="add" aria-label="إضافة"></dialog>
 <script src="leaf.js"></script><script>
 const $=q=>document.querySelector(q),main=$('main')
 const paths={doc:'M5 3H15L20 8V21H5Z M14 3V9H20 M9 14L11 16L16 11',bill:'M5 21V3L8 5L12 3L16 5L19 3V21L16 19L12 21L8 19Z M9 10H15 M9 14H13',bell:'M3 17Q6 14 6 10A6 6 0 0 1 18 10Q18 14 21 17Z M10 20Q12 23 14 20 M12 2V4',plus:'M12 4V20M4 12H20',arrow:'M15 6L9 12L15 18',back:'M9 6L15 12L9 18',cam:'M3 9V4H8M16 4H21V9M3 15V20H8M16 20H21V15M5 12H19M9 8H15M9 16H15',enter:'M14 4H20V20H14M3 12H15M10 7L15 12L10 17'}
@@ -394,7 +398,7 @@ function go(p,keep=false){
  return
  }
  main.innerHTML=`<header><h1>${a?'تذكيراتي':'فواتيري'}</h1>${plus(a)}</header>`+(a?
- `<button class="wallet next" onclick="${next?'detail('+next.id+')':'edit(0,true)'}"><small>موعدك القادم</small><b>${next?timeText(next.date):'لا مواعيد'}</b><strong>${next?esc(next.name):'إضافة تذكير'}</strong>${next?'<small>'+dateText(dayOf(next))+'</small>':''}</button><div class="range"><button aria-label="الأسبوع السابق" onclick="shift(-1)">${icon('back')}</button><button id="period" aria-label="العودة لهذا الأسبوع" onclick="shift(0)"></button><button aria-label="الأسبوع التالي" onclick="shift(1)">${icon('arrow')}</button></div><div class="week"></div>
+ `<button class="wallet next" onclick="${next?'detail('+next.id+')':'edit(0,true)'}"><small>موعدك القادم</small><b>${next?timeText(next.date):'لا مواعيد'}</b><strong>${next?esc(next.name):'إضافة تذكير'}</strong>${next?'<small>'+dateText(dayOf(next))+'</small>':''}</button><div class="range"><button aria-label="الأسبوع السابق" onclick="shift(-1)">${icon('back')}</button><button id="period" aria-label="العودة لليوم" onclick="shift(0)"></button><button aria-label="الأسبوع التالي" onclick="shift(1)">${icon('arrow')}</button></div><div class="week"></div>
  <div class="filters">${['الكل','القادمة','السابقة'].map((s,i)=>`<button class="${['all','future','past'][i]==filter?'on':''}" onclick="filter='${['all','future','past'][i]}';$('.filters .on').className='';this.className='on';week('')">${s}</button>`).join('')}</div>`:
  `<div class="wallet"><small>إجمالي الفواتير</small><div><b id="total"></b> ر.س</div><small id="count"></small></div><div class="search">${icon('search')}<input type="search" aria-label="بحث" placeholder="ابحث باسم المنتج" oninput="query=this.value;window.list()"></div>`)+ '<section></section>'+nav
  if(a)week(chosen)
@@ -402,28 +406,54 @@ function go(p,keep=false){
 }
 function addMenu(){
  const d=$('#add')
- d.innerHTML=`<h2>إضافة جديدة</h2><div class="tools"><button onclick="this.closest('dialog').close();edit(0,false)">${glass('capture')}فاتورة جديدة</button><button onclick="this.closest('dialog').close();edit(0,true)">${glass('bell','rose')}تذكير جديد</button></div><button class="link" onclick="this.closest('dialog').close()">إلغاء</button>`
+ d.innerHTML=`<button data-kind="bill">${glass('capture')}فاتورة جديدة</button><button data-kind="alarm">${glass('bell','rose')}تذكير جديد</button>`
+ d.onclick=e=>{
+  const choice=e.target.closest('button')
+  d.close()
+  if(choice)edit(0,choice.dataset.kind==='alarm')
+ }
  d.showModal()
 }
 function invoices(){return rows.filter(x=>!x.alarm).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)}
+function offsetDate(i){
+ const d=new Date()
+ d.setHours(12,0,0,0)
+ d.setDate(d.getDate()+i)
+ return local(+d).slice(0,10)
+}
 function shift(n){
- weekOffset=n?weekOffset+n:0
- let d=new Date();d.setDate(d.getDate()-d.getDay()+weekOffset*7)
- filter='all';$('.filters .on').className='';$('.filters button').className='on';week(n?local(+d).slice(0,10):'')
+ weekOffset=n?Math.max(0,weekOffset+n):0
+ filter='all'
+ $('.filters .on').className=''
+ $('.filters button').className='on'
+ week(weekOffset?offsetDate(weekOffset*7):'')
 }
 function week(selected){
- chosen=selected
+ chosen=selected&&selected>=day()?selected:''
  if(!chosen)weekOffset=0
- const all=rows.filter(x=>x.alarm).sort((x,y)=>x.date.localeCompare(y.date))
+ const dates=new Set(rows.filter(x=>x.alarm).map(dayOf))
+ $('.range button').disabled=weekOffset===0
+ $('#period').textContent=chosen?dateText(chosen):'من اليوم'
  $('.week').innerHTML=Array.from({length:7},(_,i)=>{
- let d=new Date();d.setDate(d.getDate()-d.getDay()+i+weekOffset*7)
- const s=local(+d).slice(0,10)
- if(i==0)$('#period').textContent=chosen?dateText(chosen):'هذا الأسبوع'
- 
- return `<button class="${s==chosen?'on':s==day()?'current':''}" onclick="filter='all';$('.filters .on').className='';$('.filters button').className='on';week(chosen=='${s}'?'':'${s}')"><small>${['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][i]}</small>${d.getDate()}${all.some(x=>dayOf(x)==s)?'<i></i>':''}</button>`
+  const s=offsetDate(i+weekOffset*7)
+  const d=new Date(s+'T12:00')
+  const label=s===day()?'اليوم':['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'][d.getDay()]
+  return `<button data-date="${s}" aria-label="${dateText(s)}" class="${s===chosen?'on':s===day()?'current':''}" onclick="filter='all';$('.filters .on').className='';$('.filters button').className='on';week(chosen=='${s}'?'':'${s}')"><small>${label}</small>${d.getDate()}${dates.has(s)?'<i></i>':''}</button>`
  }).join('')
  list()
 }
+let displayedDay=day()
+function checkDay(){
+ const today=day()
+ if(displayedDay===today)return
+ displayedDay=today
+ if(page==='rem')go('rem')
+ else if(page==='home'&&!$('#add').open)go('home')
+ else if(page==='alarm')$('#date').min=today
+}
+setInterval(checkDay,15000)
+document.addEventListener('visibilitychange',checkDay)
+window.addEventListener('focus',checkDay)
 function list(){
  if(page=='bills'){
  const data=invoices().filter(x=>x.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -436,7 +466,7 @@ function list(){
  return
  }
  const future=x=>Date.parse(x.date)>Date.now()
- const data=rows.filter(x=>x.alarm&&(!chosen||dayOf(x)==chosen)&&(filter=='all'||future(x)==(filter=='future'))).sort((x,y)=>future(x)!=future(y)?(future(x)?-1:1):x.date.localeCompare(y.date)*(future(x)?1:-1))
+ const data=rows.filter(x=>x.alarm&&(filter==='past'||dayOf(x)>=day())&&(!chosen||dayOf(x)==chosen)&&(filter=='all'||future(x)==(filter=='future'))).sort((x,y)=>future(x)!=future(y)?(future(x)?-1:1):x.date.localeCompare(y.date)*(future(x)?1:-1))
  let last=''
  $('section').innerHTML=data.map(x=>{
  const stamp=dayOf(x)+(future(x)?'+':'-'),title=last==stamp?'':`<div class="group">${dayOf(x)==day()?'اليوم':dateText(dayOf(x))}${future(x)?'':' · سابق'}</div>`
@@ -606,7 +636,7 @@ function edit(id,a){
  $('#name').value=item.name;$('#date').value=item.date.slice(0,10)
  $('form').onsubmit=e=>{e.preventDefault();save()}
  if(a){
- $('#time').value=item.date.slice(11,16);point=item.point||null;gps=null
+ $('#date').min=day();$('#time').value=item.date.slice(11,16);point=item.point||null;gps=null
  const count=()=>{$('#length').textContent=$('#name').value.length+' / 2000'}
  $('#name').oninput=count;count()
  if(!point)findPlace()
