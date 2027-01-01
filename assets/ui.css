@@ -11,7 +11,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1{font-size:30px;line-height:1.5}
 h2{font-size:20px}
 h3{font-size:16px}
-small,p,.mapstatus{color:#60718e;font-weight:450;font-size:14px}
+small,p{color:#60718e;font-weight:450;font-size:14px}
 header,.line,.row,nav,.bar,.filters{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{min-height:88px}
 header button[aria-label]{width:44px;height:44px}
@@ -67,9 +67,6 @@ input:focus,textarea:focus{outline:2px solid #8695ff}
 textarea{margin-top:18px;background:transparent;border:none;padding:6px;font-size:18px}
 .quick{gap:4px;margin-top:13px}
 .quick button{background:#e9efff;padding:9px 1px;font-size:12px}
-.receipt label+label{margin-top:20px}
-#price{font-size:28px;font-weight:bold;text-align:right;color:#3c55ae}
-.camera{width:100%;padding:12px;gap:18px;background:#e8efff}
 #pic button{width:100%;margin-bottom:8px}
 #pic img{width:100%;max-height:280px;object-fit:contain}
 .detail{text-align:center}
@@ -97,7 +94,38 @@ dialog::backdrop{background:#1c306650;backdrop-filter:blur(6px)}
 .pin svg{width:36px;height:36px;color:white;fill:#505ad8}
 .credit,.fail{background:white;bottom:0;right:0;font-size:12px;padding:2px}
 .fail{bottom:auto;top:0}
-.mapstatus{margin-top:6px;text-align:center}
 @media(max-width:360px){section{padding-inline:3%}article{padding:13px}.card{gap:7px}.row input{padding:9px 4px}.quick button{font-size:11px}}
 @media(max-height:780px){header{min-height:68px}.hero{padding:14px 0 36px;margin-bottom:35px}.planet{width:84px}.line{margin:8px 0 4px}.card{padding:10px}.planet i{font-size:32px}}
 @media(max-height:450px){footer,nav{margin:0;padding:4px}nav button{flex-direction:row}.primary{padding:8px}}
+.quick .chosen{background:#5265c7;color:white}
+.balance{position:relative;isolation:isolate;overflow:hidden;color:#243c78;background:radial-gradient(circle at 0 95%,#91cfff,transparent 56%),linear-gradient(130deg,#e0deff,#f8fcff);padding:18px 22px 30px}
+.balance .line{margin:0 0 20px;font-weight:650}
+.balance select{max-width:55%;padding:7px}
+.balance h1{width:78%;font-size:clamp(24px,7vw,34px)}
+.stack{position:absolute;left:22px;bottom:16px;width:52px;height:64px;border-radius:12px;transform:rotate(-14deg);background:linear-gradient(#ffffffde,#ffffff66);box-shadow:7px 6px #fff7,14px 12px #fff5,0 12px 16px #4756a637;display:grid;place-items:center;color:#5569cf;z-index:-1}
+.stack svg{width:34px;height:34px}
+.month{margin:20px 6px 10px;color:#53658a}
+.slip{width:100%;background:#ffffffd9;border:1px solid white;border-radius:17px;margin-bottom:9px;justify-content:flex-start;text-align:right;gap:10px;padding:12px;color:#20345c}
+.slip time{min-width:52px;text-align:center;font-size:20px;color:#5168c5;border-left:1px dashed #afbeda;padding-left:9px}
+.slip small{display:block;font-size:11px}
+.slip strong{flex:1;font-size:16px}
+.slip b{max-width:36%;overflow-wrap:anywhere}
+.slip svg{width:15px;color:#8091b1}
+.paper{background:#fffffff0;padding:18px;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px #3e509613}
+.tear{margin:19px -18px;border-top:2px dashed #dde5f6;position:relative}
+.tear:before,.tear:after{content:'';position:absolute;top:-11px;width:20px;height:20px;background:#e4efff;border-radius:50%}
+.tear:before{right:-10px}.tear:after{left:-10px}
+.camera{width:100%;padding:22px 10px;gap:16px;background:linear-gradient(115deg,#e6e4ff,#dff5ff);border-radius:16px;flex-direction:column;font-size:17px}
+.scan{display:grid;place-items:center;position:relative;color:white;background:linear-gradient(140deg,#77c5ff,#6552d6);border-radius:12px;box-shadow:5px 5px white,0 10px 17px #636ac941;width:54px;height:64px;transform:rotate(9deg)}
+.scan>svg{width:36px;height:36px}
+.scan i{position:absolute;left:-14px;bottom:-6px;background:white;color:#5064cf;border-radius:30px;padding:7px;display:flex}
+#pic:not(:empty)+.camera{padding:10px;font-size:14px}
+#pic:not(:empty)+.camera .scan{display:none}
+.field{display:flex;align-items:center;gap:13px;padding:10px 0}
+.field+.field{border-top:1px solid #eff1f7}
+.field svg{color:#687cd1}
+.field span{flex:1;min-width:0}
+.paper input{background:transparent;padding:4px 0;margin:0;border:0;border-radius:4px}
+.amount span{display:flex;align-items:center;color:#475bc3;gap:8px;white-space:nowrap}
+#price{font-size:30px;font-weight:bold;text-align:right}
+#price::placeholder{color:#9badd3}
