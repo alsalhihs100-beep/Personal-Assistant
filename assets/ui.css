@@ -129,3 +129,14 @@ dialog::backdrop{background:#1c306650;backdrop-filter:blur(6px)}
 .amount span{display:flex;align-items:center;color:#475bc3;gap:8px;white-space:nowrap}
 #price{font-size:30px;font-weight:bold;text-align:right}
 #price::placeholder{color:#9badd3}
+.proximity{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;font-weight:550;line-height:1.95}
+#near{width:21px;height:21px;flex:none;margin:4px 0;accent-color:#5368ca}
+.counter{display:inline-flex;align-items:center;vertical-align:middle;margin:4px;gap:4px;background:#eaf0ff;border-radius:20px}
+.counter button{background:transparent;padding:0;width:36px;height:36px;font-size:21px}
+.counter output{min-width:21px;text-align:center;color:#304999;font-weight:750}
+.alarm header{min-height:66px}
+.alarm article{padding:14px 17px;margin-bottom:10px}
+.alarm textarea{height:76px;margin-top:10px}
+.alarm #mini{height:121px}
+.alarm .proximity{margin-top:10px;line-height:1.7}
+@media(max-height:760px){.alarm article{padding:10px 13px}.alarm #mini{height:99px}.alarm textarea{height:64px}.alarm header{min-height:56px}}
