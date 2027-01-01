@@ -1,5 +1,6 @@
 package sa.alsalhi.mosaedi.personal;
 import android.app.*;
+import android.location.*;
 import android.os.*;
 import android.content.*;
 import android.webkit.*;
@@ -32,12 +33,73 @@ public class Main extends Activity {
    NotificationManager m=c.getSystemService(NotificationManager.class);
    m.createNotificationChannel(new NotificationChannel("rem","تذكيراتي",4));
    m.notify(id,new Notification.Builder(c,"rem").setSmallIcon(android.R.drawable.ic_popup_reminder)
-    .setContentTitle("مساعدي").setContentText(name).setAutoCancel(true)
+    .setContentTitle("مساعدي").setContentText(name).setStyle(new Notification.BigTextStyle().bigText(name)).setAutoCancel(true)
     .setContentIntent(PendingIntent.getActivity(c,0,new Intent(c,Main.class),PendingIntent.FLAG_IMMUTABLE)).build());
    p.edit().remove("t"+id).remove("n"+id).apply();
   }
  }
+ private int token;
+ private LocationListener listener;
+ private Location best;
+ private final Handler handler=new Handler(Looper.getMainLooper());
+ private final Runnable timeout=()->finishFix(best==null?1:0);
+ private void stopFix(){
+  handler.removeCallbacks(timeout);
+  if(listener!=null)getSystemService(LocationManager.class).removeUpdates(listener);
+  listener=null;best=null;token=0;
+ }
+ private void finishFix(int error){
+  if(token==0)return;
+  String data=best==null?"null":"{lat:"+best.getLatitude()+",lon:"+best.getLongitude()+",accuracy:"+Math.round(best.getAccuracy())+"}";
+  web.evaluateJavascript("gotFix("+token+","+data+","+error+")",null);
+  stopFix();
+ }
+ private boolean granted(String perm){return checkSelfPermission(perm)==0;}
+ private void locate(){
+  if(token==0)return;
+  boolean fine=granted(android.Manifest.permission.ACCESS_FINE_LOCATION);
+  if(!fine&&!granted(android.Manifest.permission.ACCESS_COARSE_LOCATION)){finishFix(2);return;}
+  LocationManager m=getSystemService(LocationManager.class);
+  listener=new LocationListener(){
+   public void onLocationChanged(Location l){
+    if(listener!=this||SystemClock.elapsedRealtimeNanos()-l.getElapsedRealtimeNanos()>30000000000L)return;
+    if(best==null||l.getAccuracy()<best.getAccuracy())best=l;
+    if(!fine||best.getAccuracy()<=50)finishFix(0);
+   }
+   public void onProviderDisabled(String s){}
+   public void onProviderEnabled(String s){}
+   public void onStatusChanged(String s,int i,Bundle b){}
+  };
+  boolean active=false;
+  for(String provider:new String[]{"gps","network","fused"}){
+   try{
+    if(m.isProviderEnabled(provider)){
+     m.requestLocationUpdates(provider,1000,0,listener,Looper.getMainLooper());
+     active=true;
+    }
+   }catch(SecurityException | IllegalArgumentException ignored){}
+  }
+  if(!active)finishFix(3);else handler.postDelayed(timeout,18000);
+ }
  public class Bridge{
+  @JavascriptInterface public void fix(int id){runOnUiThread(()->{
+   stopFix();token=id;
+   if(granted(android.Manifest.permission.ACCESS_COARSE_LOCATION))locate();
+   else requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,android.Manifest.permission.ACCESS_COARSE_LOCATION},3);
+  });}
+  @JavascriptInterface public void cancelFix(){runOnUiThread(()->stopFix());}
+  @JavascriptInterface public void map(double lat,double lon){
+   if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))return;
+   runOnUiThread(()->{
+    String point=lat+","+lon;
+    try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("geo:"+point+"?q="+point)));}
+    catch(ActivityNotFoundException ex){
+     try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/maps/search/?api=1&query="+point)));}
+     catch(ActivityNotFoundException e){web.evaluateJavascript("msg('لا يوجد تطبيق خرائط أو متصفح')",null);}
+    }
+   });
+  }
+
   @JavascriptInterface public void close(){runOnUiThread(()->finish());}
   @JavascriptInterface public boolean enabled(){return getSystemService(NotificationManager.class).areNotificationsEnabled();}
   @JavascriptInterface public void allow(){runOnUiThread(()->{
@@ -92,12 +154,13 @@ public class Main extends Activity {
   web.loadUrl(URL);
  }
  public void onRequestPermissionsResult(int n,String[] p,int[] result){
+  if(n==3)locate();
   if(n==1&&pending!=null){
    if(result.length>0&&result[0]==0)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else pending.deny();
    pending=null;
   }
  }
  public void onBackPressed(){web.evaluateJavascript("back()",null);}
- protected void onStop(){web.evaluateJavascript("stopCam()",null);super.onStop();}
- protected void onDestroy(){web.destroy();super.onDestroy();}
+ protected void onStop(){if(listener!=null)finishFix(best==null?1:0);web.evaluateJavascript("stopCam()",null);super.onStop();}
+ protected void onDestroy(){stopFix();web.destroy();super.onDestroy();}
 }
