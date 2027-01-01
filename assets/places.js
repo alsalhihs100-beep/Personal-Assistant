@@ -31,15 +31,13 @@ function surface(id){
 function locationUI(){
  previewMap?.remove();previewMap=null
  const pos=point||gps
- $('#place').innerHTML=surface('mini')+`<div class="mapstatus"></div>`+
- (point?`<div class="row"><button type="button" onclick="Phone.map(point.lat,point.lon)">فتح في الخرائط</button><button type="button" onclick="point=null;locationUI()">إزالة</button></div>`:'')
+ $('#place').innerHTML=surface('mini')
  const mini=$('#mini')
+ $('#place .pin').hidden=!pos
  mini.tabIndex=0;mini.setAttribute('role','button');mini.setAttribute('aria-label','اختيار الموقع على الخريطة')
  mini.onclick=openMap
  mini.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMap()}}
  previewMap=makeMap(mini,pos?[pos.lat,pos.lon]:[24,45],pos?16:4,false)
- $('#place .pin').hidden=!pos
- $('.mapstatus').textContent=point?'الموقع المحدد · اضغط لتغييره':gps?'موقعك الحالي · اضغط لتحديد المكان':waiting?'جارٍ تحديد موقعك…':'اضغط لاختيار مكان على الخريطة'
 }
 function findPlace(){
  abortFix();waiting=true
