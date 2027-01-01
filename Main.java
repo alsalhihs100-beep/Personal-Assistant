@@ -1,0 +1,97 @@
+package sa.alsalhi.mosaedi.personal;
+import android.app.*;
+import android.os.*;
+import android.content.*;
+import android.webkit.*;
+import java.io.*;
+import android.view.*;
+import android.net.Uri;
+
+public class Main extends Activity {
+ WebView web;
+ PermissionRequest pending;
+ static final String URL="https://appassets.androidplatform.net/index.html";
+ static SharedPreferences prefs(Context c){return c.getSharedPreferences("alarms",0);}
+ static PendingIntent intent(Context c,int id){
+  return PendingIntent.getBroadcast(c,id,new Intent(c,Alarm.class).putExtra("id",id),PendingIntent.FLAG_IMMUTABLE);
+ }
+ static void schedule(Context c,int id,long t){
+  c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,t,intent(c,id));
+ }
+ public static class Alarm extends BroadcastReceiver{
+  public void onReceive(Context c, Intent i){
+   SharedPreferences p=prefs(c);
+   if(i.getAction()!=null){
+    for(String k:p.getAll().keySet())if(k.startsWith("t"))schedule(c,Integer.parseInt(k.substring(1)),p.getLong(k,0));
+    return;
+   }
+   int id=i.getIntExtra("id",0);
+   String name=p.getString("n"+id,null);
+   if(name==null)return;
+   if(p.getLong("t"+id,0)>System.currentTimeMillis())return;
+   NotificationManager m=c.getSystemService(NotificationManager.class);
+   m.createNotificationChannel(new NotificationChannel("rem","تذكيراتي",4));
+   m.notify(id,new Notification.Builder(c,"rem").setSmallIcon(android.R.drawable.ic_popup_reminder)
+    .setContentTitle("مساعدي").setContentText(name).setAutoCancel(true)
+    .setContentIntent(PendingIntent.getActivity(c,0,new Intent(c,Main.class),PendingIntent.FLAG_IMMUTABLE)).build());
+   p.edit().remove("t"+id).remove("n"+id).apply();
+  }
+ }
+ public class Bridge{
+  @JavascriptInterface public void close(){runOnUiThread(()->finish());}
+  @JavascriptInterface public boolean enabled(){return getSystemService(NotificationManager.class).areNotificationsEnabled();}
+  @JavascriptInterface public void allow(){runOnUiThread(()->{
+   if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0 && !prefs(Main.this).getBoolean("asked",false)){
+    prefs(Main.this).edit().putBoolean("asked",true).apply();
+    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},2);
+   }else startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE",getPackageName()));
+  });}
+  @JavascriptInterface public void set(int id,String name,long time){
+   prefs(Main.this).edit().putString("n"+id,name).putLong("t"+id,time).commit();
+   schedule(Main.this,id,time);
+  }
+  @JavascriptInterface public void cancel(int id){
+   prefs(Main.this).edit().remove("n"+id).remove("t"+id).commit();
+   getSystemService(AlarmManager.class).cancel(intent(Main.this,id));
+   getSystemService(NotificationManager.class).cancel(id);
+  }
+ }
+ public void onCreate(Bundle state){
+  super.onCreate(state);
+  web=new WebView(this);
+  setContentView(web);
+  if(Build.VERSION.SDK_INT>=35)web.setOnApplyWindowInsetsListener((v,i)->{
+   android.graphics.Insets s=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime()|WindowInsets.Type.displayCutout());
+   v.setPadding(s.left,s.top,s.right,s.bottom);return WindowInsets.CONSUMED;});
+  getWindow().getDecorView().setSystemUiVisibility(8192);
+  getWindow().setStatusBarColor(0xfff5f7f4);
+  WebSettings w=web.getSettings();
+  w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
+  web.addJavascriptInterface(new Bridge(),"Phone");
+  web.setWebViewClient(new WebViewClient(){
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+    try{if(URL.equals(r.getUrl().toString()))return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){}
+    return new WebResourceResponse("text/plain","UTF-8",null);
+   }
+  });
+  web.setWebChromeClient(new WebChromeClient(){
+   public void onPermissionRequest(PermissionRequest r){
+    if(!"appassets.androidplatform.net".equals(r.getOrigin().getHost())){r.deny();return;}
+    if(checkSelfPermission("android.permission.CAMERA")==0)r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+    else{pending=r;requestPermissions(new String[]{"android.permission.CAMERA"},1);}
+   }
+   public void onPermissionRequestCanceled(PermissionRequest r){if(pending==r)pending=null;}
+  });
+  web.loadUrl(URL);
+ }
+ public void onRequestPermissionsResult(int n,String[] p,int[] result){
+  if(n==1&&pending!=null){
+   if(result.length>0&&result[0]==0)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else pending.deny();
+   pending=null;
+  }
+ }
+ public void onBackPressed(){web.evaluateJavascript("back()",null);}
+ protected void onPause(){web.evaluateJavascript("stopCam()",null);super.onPause();}
+ protected void onDestroy(){web.destroy();super.onDestroy();}
+}
