@@ -123,7 +123,7 @@ public class Main extends Activity {
   web=new WebView(this);
   android.widget.FrameLayout root=new android.widget.FrameLayout(this);
   root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-  root.setBackgroundColor(0xffedf4ff);
+  root.setBackgroundColor(0xfff3f9ff);
   web.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
   web.setHorizontalScrollBarEnabled(false);
   root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
@@ -132,9 +132,9 @@ public class Main extends Activity {
    android.graphics.Insets s=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime()|WindowInsets.Type.displayCutout());
    v.setPadding(s.left,s.top,s.right,s.bottom);return WindowInsets.CONSUMED;});
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
-  getWindow().setStatusBarColor(0xffedf4ff);
+  getWindow().setStatusBarColor(0xfff3f9ff);
   WebSettings w=web.getSettings();
-  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/4.0 (sa.alsalhi.mosaedi.personal)");
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.0 (sa.alsalhi.mosaedi.personal)");
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
   web.setWebViewClient(new WebViewClient(){
