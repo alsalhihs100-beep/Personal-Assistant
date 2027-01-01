@@ -134,7 +134,7 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xfff3f9ff);
   WebSettings w=web.getSettings();
-  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.0 (sa.alsalhi.mosaedi.personal)");
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.1 (sa.alsalhi.mosaedi.personal)");
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
   web.setWebViewClient(new WebViewClient(){
