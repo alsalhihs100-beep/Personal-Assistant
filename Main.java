@@ -10,7 +10,8 @@ import android.net.Uri;
 
 public class Main extends Activity {
  WebView web;
- PermissionRequest pending;
+ private boolean ready,returned;
+ private String draft;
  static final String URL="https://appassets.androidplatform.net/index.html";
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("alarms",0);}
  static PendingIntent intent(Context c,int id){
@@ -29,7 +30,7 @@ public class Main extends Activity {
    int id=i.getIntExtra("id",0);
    String name=p.getString("n"+id,null);
    if(name==null)return;
-   if(p.getLong("t"+id,0)>System.currentTimeMillis())return;
+   if(p.getLong("t"+id,0)>System.currentTimeMillis()){schedule(c,id,p.getLong("t"+id,0));return;}
    NotificationManager m=c.getSystemService(NotificationManager.class);
    m.createNotificationChannel(new NotificationChannel("rem","تذكيراتي",4));
    m.notify(id,new Notification.Builder(c,"rem").setSmallIcon(android.R.drawable.ic_popup_reminder)
@@ -121,9 +122,6 @@ public class Main extends Activity {
  }
  private void launchCamera(){
   if(shot!=null)return;
-  if(!granted(android.Manifest.permission.CAMERA)){
-   requestPermissions(new String[]{android.Manifest.permission.CAMERA},8);return;
-  }
   try{
    File f=new File(getCacheDir(),"receipt-"+java.util.UUID.randomUUID()+".jpg");
    if(!f.createNewFile())throw new IOException();
@@ -143,18 +141,30 @@ public class Main extends Activity {
   if(request!=55)return;
   if(output!=null)revokeUriPermission(output,3);
   output=null;
-  if(result==RESULT_OK&&shot!=null&&shot.length()>0){
-   web.evaluateJavascript("receivePhoto('"+shot.getName()+"')",null);
-  }else{
-   clearShot();
-   if(result==RESULT_OK)web.evaluateJavascript("msg('تعذّر قراءة الصورة، أعد التصوير')",null);
+  if(result!=RESULT_OK)clearShot();
+  returned=true;
+  deliverPhoto();
+ }
+ private void deliverPhoto(){
+  if(!ready||!returned)return;
+  returned=false;
+  String file=shot!=null&&shot.length()>0?shot.getName():"";
+  web.evaluateJavascript("receivePhoto("+org.json.JSONObject.quote(file)+","+org.json.JSONObject.quote(draft==null?"":draft)+")",null);
+  draft=null;
+ }
+ protected void onSaveInstanceState(Bundle state){
+  super.onSaveInstanceState(state);
+  if(output!=null){
+   state.putString("capture",output.getLastPathSegment());
+   state.putString("draft",draft);
   }
  }
  public class Bridge{
-  @JavascriptInterface public void systemCamera(){runOnUiThread(()->launchCamera());}
+  @JavascriptInterface public void loaded(){runOnUiThread(()->{ready=true;deliverPhoto();});}
+  @JavascriptInterface public void systemCamera(String json){runOnUiThread(()->{
+   if(shot==null){draft=json;launchCamera();}
+  });}
   @JavascriptInterface public void clearPhoto(){runOnUiThread(()->clearShot());}
-  @JavascriptInterface public void cameraSettings(){runOnUiThread(()->startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));}
-
   @JavascriptInterface public void fix(int id){runOnUiThread(()->{
    stopFix();token=id;
    if(granted(android.Manifest.permission.ACCESS_COARSE_LOCATION))locate();
@@ -193,6 +203,14 @@ public class Main extends Activity {
  }
  public void onCreate(Bundle state){
   super.onCreate(state);
+  String name=state==null?null:state.getString("capture");
+  if(name!=null&&name.matches("receipt-[a-f0-9-]{36}[.]jpg")){
+   shot=new File(getCacheDir(),name);
+   output=Uri.parse("content://"+getPackageName()+".photos/"+name);
+   draft=state.getString("draft");
+  }
+  File[] tmp=getCacheDir().listFiles();
+  if(tmp!=null)for(File f:tmp)if(f.getName().startsWith("receipt-")&&!f.equals(shot)&&f.lastModified()<System.currentTimeMillis()-86400000L)f.delete();
   web=new WebView(this);
   android.widget.FrameLayout root=new android.widget.FrameLayout(this);
   root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -207,8 +225,8 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(8192 | 16);
   getWindow().setStatusBarColor(0xfff3f9ff);
   WebSettings w=web.getSettings();
-  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/5.5 (sa.alsalhi.mosaedi.personal)");
-  w.setMediaPlaybackRequiresUserGesture(false);
+  w.setUserAgentString(w.getUserAgentString()+" Mosaedi/6.0 (sa.alsalhi.mosaedi.personal)");
+
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setAllowFileAccess(false);w.setAllowContentAccess(false);
   web.addJavascriptInterface(new Bridge(),"Phone");
   web.setWebViewClient(new WebViewClient(){
@@ -223,6 +241,10 @@ public class Main extends Activity {
     if("https".equals(uri.getScheme())&&"tile.openstreetmap.org".equals(uri.getAuthority())
        &&uri.getPath().matches("/[0-9]+/[0-9]+/[0-9]+[.]png")&&!r.isForMainFrame())return null;
     try{
+     for(String asset:new String[]{"ui.css","store.js","places.js","ui.js"}){
+      if(("https://appassets.androidplatform.net/"+asset).equals(uri.toString()))
+       return new WebResourceResponse(asset.endsWith("css")?"text/css":"application/javascript","UTF-8",getAssets().open(asset));
+     }
      File f=shot;
      if(f!=null&&("https://appassets.androidplatform.net/"+f.getName()).equals(uri.toString())){
       WebResourceResponse res=new WebResourceResponse("image/jpeg",null,new FileInputStream(f));
@@ -235,28 +257,13 @@ public class Main extends Activity {
     return new WebResourceResponse("text/plain","UTF-8",null);
    }
   });
-  web.setWebChromeClient(new WebChromeClient(){
-   public void onPermissionRequest(PermissionRequest r){
-    if(!"appassets.androidplatform.net".equals(r.getOrigin().getHost())){r.deny();return;}
-    if(checkSelfPermission("android.permission.CAMERA")==0)r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-    else{pending=r;requestPermissions(new String[]{"android.permission.CAMERA"},1);}
-   }
-   public void onPermissionRequestCanceled(PermissionRequest r){if(pending==r)pending=null;}
-  });
   web.loadUrl(URL);
  }
  public void onRequestPermissionsResult(int n,String[] p,int[] result){
-  if(n==8){
-   if(granted(android.Manifest.permission.CAMERA))launchCamera();
-   else web.evaluateJavascript("msg('فعّل إذن الكاميرا من إعدادات التطبيق')",null);
-  }
   if(n==3)locate();
-  if(n==1&&pending!=null){
-   if(result.length>0&&result[0]==0)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else pending.deny();
-   pending=null;
-  }
+  if(n==2)web.evaluateJavascript("notifyState()",null);
  }
  public void onBackPressed(){web.evaluateJavascript("back()",null);}
- protected void onStop(){if(listener!=null)finishFix(best==null?1:0);web.evaluateJavascript("stopCam()",null);super.onStop();}
- protected void onDestroy(){clearShot();stopFix();web.destroy();super.onDestroy();}
+ protected void onStop(){if(listener!=null)finishFix(best==null?1:0);super.onStop();}
+ protected void onDestroy(){if(isFinishing())clearShot();stopFix();web.destroy();super.onDestroy();}
 }
