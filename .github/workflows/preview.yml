@@ -1,0 +1,37 @@
+name: Android preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml', 'assets/**', 'res/**', 'AndroidManifest.xml', 'Main.java', 'build.sh']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build isolated preview with temporary signing key
+        run: |
+          set -eu
+          for f in assets/*.js; do node --check "$f"; done
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sed -i 's/sa\.alsalhi\.mosaedi\.personal/sa.alsalhi.mosaedi.personal.preview/g;s/android:label="مساعدي"/android:label="مساعدي تجريبي"/' AndroidManifest.xml
+          sed -i 's/sa\.alsalhi\.mosaedi\.personal/sa.alsalhi.mosaedi.personal.preview/g' Main.java
+          sed -i 's|personal/\*.class|personal/preview/*.class|' build.sh
+          export KEYSTORE="$RUNNER_TEMP/preview.p12" PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass:env PASS -alias mosaedi -keyalg RSA -keysize 2048 -validity 3650 -dname CN=Preview
+          bash build.sh
+          mv Mosaedi.apk Mosaedi-7.0-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mosaedi-7.0-preview
+          path: Mosaedi-7.0-preview.apk
+          if-no-files-found: error
