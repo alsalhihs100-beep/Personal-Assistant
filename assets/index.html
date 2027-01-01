@@ -1,6 +1,74 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="ar" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f4;color:#103f3d;font:16px/1.65 system-ui,sans-serif}main{max-width:540px;margin:auto;padding:26px 22px}button,input{font:inherit;color:inherit;border:0;background:white;border-radius:18px;padding:15px;width:100%;min-width:0}button{display:flex;align-items:center;justify-content:center;gap:13px;font-weight:700;cursor:pointer;transition:.16s}button:active{transform:scale(.97)}input{border:1px solid #dfe7e3;outline-color:#159674}label{display:block;margin:16px 0 7px;font-weight:600}small{display:block;font-size:14px;font-weight:400;color:#627a76}h1{font-size:31px;margin:28px 0 22px}svg{width:25px;height:25px;flex:none}.row,header{display:flex;align-items:center;gap:12px}header{justify-content:space-between}header button,.sq{width:48px;padding:12px;border-radius:16px}.primary,.hero{background:#073e3a;color:white}.primary{margin-top:22px}.hero{position:relative;overflow:hidden;padding:26px;border-radius:30px;margin:24px 0;background:radial-gradient(circle at 0 0,#218b71,transparent 65%),#063d39}.hero:before,.welcome:before{content:'';position:absolute;width:250px;height:250px;border:1px solid #acf9d733;box-shadow:0 0 0 23px #befada0c,0 0 0 46px #befada0c,0 0 0 69px #befada0c;border-radius:50%;left:-130px;top:-110px;pointer-events:none}.hero h1{margin:0}.hero small,.welcome small{color:#b7e5d6}.card{box-shadow:0 8px 24px #14352708;margin:14px 0;text-align:right;justify-content:start;padding:21px 16px;border-radius:24px;font-size:20px}.card span{flex:1;overflow-wrap:anywhere}.badge{display:grid;place-items:center;background:#d8f7e9;color:#08755b;width:62px;height:62px;border-radius:21px;flex:none}.badge svg{width:33px;height:33px}.gold{background:#fff0d4;color:#985e13}.welcome{background:radial-gradient(circle at 10% 0,#177962,transparent 56%),#063835;color:white;min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;text-align:center}.welcome main{flex:1}.welcome h1{font-size:45px;margin:17px 0 0}.welcome button{background:#82f4c7;color:#063835;margin-top:70px}.mark{background:#80f3c4;color:#063835;border-radius:35%;padding:20px;width:108px;height:108px;box-shadow:0 0 0 14px #ffffff0c,0 0 0 28px #ffffff08}.scan{border:2px dashed #9ccabd;flex-direction:column;color:#126657;padding:25px;background:#eaf7f1}.scan svg{width:40px;height:40px}.danger{color:#a32c29;background:transparent}.empty{text-align:center;padding:45px 0;color:#5a776f}img{width:100%;border-radius:20px;max-height:270px;object-fit:contain;background:#e4ece9}aside{position:fixed;inset:0;z-index:3;background:#041d1d;color:white;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:15px}aside button{color:#113b38}video{width:100%;height:70vh;object-fit:contain}#frame{position:absolute;border:2px solid #8ffad2;box-shadow:0 0 0 100vw #0007;pointer-events:none}aside>*{position:relative}#viewer{overflow:auto;direction:ltr}#viewer img{max-height:none;display:block}#msg{pointer-events:none;position:fixed;bottom:20px;left:7%;width:86%;text-align:center;background:#153332;color:white;border-radius:15px;padding:13px;z-index:6}dialog{border:0;border-radius:24px;color:inherit;width:80%;max-width:360px;text-align:center}dialog::backdrop{background:#00282677}dialog button{background:#ecf5ef}
+html,body{width:100%;margin:0;overflow-x:hidden;direction:ltr}
+main,aside,dialog,#msg{direction:rtl}
+main{width:100%;min-width:0;overflow-wrap:anywhere}
+.welcome{display:block;overflow:visible;background:var(--bg);color:var(--ink)}
+.welcome:before{display:none}
+.welcome main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:22px;gap:16px}
+.welcome button{margin:0;background:var(--accent);color:var(--btn);font-size:18px}
+.welcome h1{font-size:clamp(34px,11vw,53px);line-height:1.5;margin:0}
+.welcome small{color:inherit;opacity:.8}
+.art{display:grid;place-items:center;position:relative;height:clamp(148px,32vh,300px)}
+.art>*{grid-area:1/1}
+.art svg{width:84px;height:84px;stroke-width:1.5}
+.welcome nav{display:flex;direction:ltr;justify-content:center;gap:4px;margin-top:6px}
+.welcome nav button{font-size:14px;padding:0;width:42px;height:42px;border-radius:50%;background:transparent;color:inherit;opacity:.68}
+.welcome nav .chosen{opacity:1;box-shadow:inset 0 0 0 1.5px}
+.copy{margin-bottom:18px}
+body{--accent:#064d43;--btn:white;--ink:#063835;--bg:#f2f7f4}
+body:not(.welcome){background:var(--bg);color:var(--ink)}
+.primary,.hero{background:var(--accent);color:var(--btn)}
+.hero small{color:inherit}
+.card,header button{color:#192d3d}
+[data-n="1"]{--bg:radial-gradient(ellipse at top,#136956,#032e2b 80%);--ink:white;--accent:#8af4c1;--btn:#05332c}
+[data-n="1"] .art svg{background:#8af4c1;color:#043831;width:112px;height:112px;padding:20px;border-radius:36%;box-shadow:0 0 0 15px #ffffff09,0 0 0 32px #ffffff08,0 25px 45px #00161366}
+[data-n="1"] .art:before,[data-n="1"] .art:after{content:"✦";position:absolute;top:9%;left:23%;color:#bbf8ce;font-size:27px}
+[data-n="1"] .art:after{top:71%;left:76%;font-size:16px}
+[data-n="2"]{--bg:#ece4d3;--ink:#352b24;--accent:#b33d20;--btn:white}
+[data-n="2"] .ticket{background:#fffcf4;padding:26px 16px;box-shadow:0 12px 24px #67421218;border-top:7px solid #b33d20;position:relative}
+.ticket:after{content:'';display:block;height:16px;background:radial-gradient(circle at bottom,#ece4d3 7px,transparent 8px) 0 0/20px 100%;position:absolute;bottom:-1px;left:0;right:0}
+.ticket .art{height:123px;color:#b33d20;border-bottom:2px dashed #cdc4af;margin-bottom:12px}
+.ticket .art svg{transform:rotate(-12deg)}
+.bars{margin:20px auto;width:68%;height:38px;background:repeating-linear-gradient(90deg,#39291d 0 2px,transparent 2px 5px,#39291d 5px 6px,transparent 6px 8px,#39291d 8px 12px,transparent 12px 16px)}
+[data-n="2"] button:not(nav button),[data-n="2"] .hero{border-radius:3px}
+[data-n="2"] .card{border-bottom:2px dashed #c7b498;background:#fffaf1}
+[data-n="3"]{--bg:radial-gradient(ellipse at 50% 35%,#272360,#0b0b21 65%);--ink:#fff;--accent:#c4bbff;--btn:#201952}
+.orbit{width:min(62vw,235px);aspect-ratio:1;border:1px solid #afa8ff77;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset 0 0 40px #8061ff44}
+.orbit:before,.orbit:after{position:absolute;content:'';border:1px dashed #9388ee88;inset:11%;border-radius:50%}
+.orbit:after{inset:22%;background:linear-gradient(145deg,#a192ff,#4637a6);box-shadow:0 0 30px #8361ff88;border:0}
+.orbit svg{z-index:1;width:28%}
+.orbit i{position:absolute;top:13%;right:11%;background:#ffe092;border-radius:50%;width:16px;height:16px;box-shadow:0 0 16px #ffa542}
+[data-n="3"] .enter{border-radius:60px;width:65%;align-self:center}
+[data-n="3"] .card{background:#ffffff12;color:white;border:1px solid #ffffff30}
+[data-n="3"] .card small{color:#d3cfea}
+[data-n="4"]{--bg:#f7faff;--ink:#122b66;--accent:#164edb;--btn:white}
+[data-n="4"].welcome main{padding:0;justify-content:flex-start;gap:0}
+.sky{background:linear-gradient(135deg,#123cd3,#338bff);flex:1;display:grid;place-items:center;border-radius:0 0 0 90px;overflow:hidden}
+.sky .art{width:100%;height:clamp(200px,42vh,390px)}
+.sky svg{background:#fff;color:#1954db;padding:24px;width:130px;height:150px;transform:rotate(12deg);border-radius:18px;box-shadow:-17px 16px #90c8ff,-33px 30px #ffffff44,0 30px 60px #052f9c88}
+.panel{padding:24px 26px 14px;text-align:right}
+.panel .enter{justify-content:space-between}
+[data-n="4"] .hero{border-radius:8px 8px 8px 54px}
+[data-n="4"] .card{border-right:5px solid #164edb;border-radius:6px}
+[data-n="5"]{--bg:#f4eeff;--ink:#261c30;--accent:#261c30;--btn:#fff}
+.tiles{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;direction:ltr}
+.tiles i{height:clamp(92px,18vh,160px);display:grid;place-items:center;border-radius:28px;background:#bd9cfa}
+.tiles svg{height:54px;width:54px}
+.tiles i:nth-child(2){background:#ffaf86;border-radius:50% 50% 10px 10px}
+.tiles i:nth-child(3){background:#d4ed84;border-radius:10px 80px 10px 10px}
+.tiles i:nth-child(4){background:#fff;font:66px system-ui}
+[data-n="5"] .copy{text-align:right}
+[data-n="5"] .card{background:#d5ee93;flex-direction:column;align-items:start;position:relative}
+[data-n="5"] .card:nth-of-type(even){background:#ffbc99}
+[data-n="5"] .card>svg{position:absolute;left:18px;top:20px}
+[data-n] input,[data-n] form button:not(.primary){color:#152f33}
+[data-n] label small,.empty{color:inherit}
+[data-n="1"] .danger,[data-n="3"] .danger{color:#ffb6ab}
+dialog .danger{color:#a32c29!important}
+aside{overflow:hidden}video{height:min(67vh,calc(100vh - 145px))}
+@media(max-width:350px){main{padding:18px 14px}.card{padding:15px 10px;gap:8px}.badge{width:48px;height:48px}.row{gap:6px}.row button{padding:12px 6px}}
 </style>
 <main></main><dialog><h3>هل تريد الحذف؟</h3><div class="row"><button class="danger" onclick="removeItem()">نعم</button><button onclick="$('dialog').close()">لا</button></div></dialog>
 <script>
@@ -17,9 +85,19 @@ function refresh(p){let r=db.transaction('items').objectStore('items').getAll();
 function local(t=Date.now()){let d=new Date(t);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function esc(s){let e=document.createElement('div');e.textContent=s;return e.innerHTML}
 function card(k,title,sub,action,g=''){return '<button class="card" onclick="'+action+'"><i class="badge '+g+'">'+icon(k)+'</i><span>'+esc(title)+'<small>'+esc(sub)+'</small></span>'+icon('arrow')+'</button>'}
+let theme=Number(localStorage.design)||1
+function design(n){
+ theme=n;localStorage.design=n;document.body.dataset.n=n
+ let copy='<div class="copy"><h1>مساعدي</h1><small>فواتيرك وتذكيراتك في مكان واحد</small></div>'
+ let art='<div class="art">'+icon('doc')+'</div>'
+ let enter='<button class="enter" onclick="go(\'home\')">'+icon('enter')+'دخول</button>'
+ let nav='<nav aria-label="اختيار التصميم">'+[1,2,3,4,5].map(i=>'<button aria-label="تصميم '+i+'" class="'+(i==n?'chosen':'')+'" onclick="design('+i+')">'+i+'</button>').join('')+'</nav>'
+ let layouts=[art+copy,'<div class="ticket"><div class="art">'+icon('bill')+'</div>'+copy+'<div class="bars"></div></div>','<div class="art"><div class="orbit"><i></i>'+icon('bell')+'</div></div>'+copy,'',copy+'<div class="tiles"><i>'+icon('bill')+'</i><i>'+icon('bell')+'</i><i>'+icon('cam')+'</i><i>✳</i></div>']
+ main.innerHTML=n==4?'<div class="sky">'+art+'</div><div class="panel">'+copy+enter+nav+'</div>':layouts[n-1]+enter+nav
+}
 function go(p){
- page=p;scrollTo(0,0);document.body.className=p=='login'?'welcome':''
- if(p=='login'){main.innerHTML=icon('doc','mark')+'<h1>مساعدي</h1><small>فواتيرك وتذكيراتك في مكان واحد</small><button onclick="go(\'home\')">'+icon('enter')+'دخول</button>';return}
+ page=p;scrollTo(0,0);document.body.dataset.n=theme;document.body.className=p=='login'?'welcome':''
+ if(p=='login'){design(theme);return}
  let title={home:'',bills:'فواتيري',list:'فاتورة سابقة',rem:'تذكيراتي',bill:item?.id?'تفاصيل الفاتورة':'فاتورة جديدة',alarm:item?.id?'تعديل التذكير':'تذكير جديد'}[p]
  main.innerHTML='<header><button aria-label="رجوع" onclick="back()">'+icon('back')+'</button><b class="row">'+icon('doc')+'مساعدي</b></header>'+(title?'<h1>'+title+'</h1>':'')
  let b=rows.filter(x=>!x.alarm).length,r=rows.length-b
@@ -44,7 +122,7 @@ function edit(id,a){
  go(a?'alarm':'bill')
  main.innerHTML+='<form><label for="name">'+(a?'بماذا أذكّرك؟':'اسم المنتج')+'</label><input id="name" required maxlength="100" placeholder="'+(a?'مثال، تجديد التأمين':'مثال، غسالة')+'">'+(a?'':'<label>صورة الفاتورة</label><div id="pic"></div><label for="price">المبلغ بالريال <small style="display:inline">اختياري</small></label><input id="price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">')+'<label for="date">'+(a?'التاريخ والوقت':'تاريخ الفاتورة')+'</label><input required id="date" type="'+(a?'datetime-local':'date')+'"><button class="primary" id="save">حفظ '+(a?'التذكير':'الفاتورة')+'</button></form>'+(id?'<button class="danger" onclick="$(\'dialog\').showModal()">حذف</button>':'')
  $('#name').value=item.name;$('#date').value=item.date;$('form').onsubmit=e=>{e.preventDefault();save()}
- if(a){if(!Phone.enabled())Phone.allow();return}
+ if(a){if(!Phone.enabled())main.insertAdjacentHTML('beforeend','<button class="primary" onclick="Phone.allow()">تفعيل الإشعارات</button>');return}
  $('#price').value=item.price||''
  if(id){$('#save').disabled=true;let f=db.transaction('images').objectStore('images').get(id);f.onsuccess=()=>{if(page=='bill'&&item.id==id){photo=f.result||'';preview();$('#save').disabled=false}}}else preview()
 }
@@ -76,7 +154,7 @@ async function camera(){
  try{
  let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}})
  if(!v.isConnected){s.getTracks().forEach(t=>t.stop());return}
- stream=s;v.srcObject=s;await v.play()
+ stream=s;v.srcObject=s;await v.play();if(!v.isConnected)return
  let track=s.getVideoTracks()[0]
  if(track.getCapabilities?.().focusMode?.includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})
  v.onresize=fit;fit()
